@@ -61,7 +61,7 @@ class Location: DateRangeProviding {
     ///   - startDate: Дата начала пребывания.
     ///   - endDate: Дата окончания пребывания.
     ///   - locationCurrencyCode: Код валюты локации.
-    ///   - rateLocationToBase: Курс к домашней валюте.
+    ///   - rateLocationToHome: Курс одной единицы валюты локации к домашней валюте.
     ///   - exchangeAdjustment: Корректировка курса.
     ///   - budget: Сумма бюджета.
     ///   - trip: Поездка-родитель.

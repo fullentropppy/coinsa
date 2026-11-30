@@ -9,6 +9,7 @@ import SwiftUI
 
 extension View {
     /// Показывает верхнюю плашку с ошибкой заполнения формы.
+    /// - Parameter notice: Привязка к сообщению; nil скрывает плашку, новый идентификатор запускает повторный показ.
     func formValidationBanner(_ notice: Binding<FormValidationNotice?>) -> some View {
         modifier(FormValidationBannerModifier(notice: notice))
     }
@@ -35,6 +36,8 @@ private struct FormValidationBannerModifier: ViewModifier {
 
     // MARK: - Тело View
 
+    /// Связывает появление сообщения с анимацией и отменяемым таймером скрытия, прекращая ожидание при уходе с экрана.
+    /// - Parameter content: Содержимое формы, над которым показывается сообщение.
     func body(content: Content) -> some View {
         content
             .overlay(alignment: .top) {
@@ -59,6 +62,8 @@ private struct FormValidationBannerModifier: ViewModifier {
 
     // MARK: - Действия
 
+    /// Отменяет прежний таймер и скрывает новое сообщение после задержки, если ожидание не было отменено.
+    /// - Parameter id: Идентификатор нового сообщения или nil при его закрытии.
     private func handleNoticeChange(_ id: UUID?) {
         dismissTask?.cancel()
 

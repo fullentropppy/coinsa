@@ -28,6 +28,7 @@ final class CurrentLocationProvider: NSObject {
 
     // MARK: - Операции
 
+    /// Ожидает разовую геопозицию, объединяя параллельные запросы; отмена завершает ожидание только своего вызова.
     func requestCurrentLocation() async throws -> CLLocation {
         let requestID = UUID()
 
@@ -52,6 +53,7 @@ final class CurrentLocationProvider: NSObject {
         }
     }
 
+    /// Продолжает общий запрос согласно разрешению геопозиции, завершая ожидающие вызовы ошибкой при отказе доступа.
     private func requestAuthorizationOrLocation() {
         if continuations.isEmpty {
             return
@@ -89,12 +91,18 @@ final class CurrentLocationProvider: NSObject {
 // MARK: - CLLocationManagerDelegate
 
 extension CurrentLocationProvider: CLLocationManagerDelegate {
+    /// Продолжает ожидающий запрос после изменения разрешения на геопозицию на MainActor.
+    /// - Parameter manager: Менеджер, сообщивший об изменении разрешения.
     nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         Task { @MainActor in
             requestAuthorizationOrLocation()
         }
     }
 
+    /// Завершает ожидающие запросы последней полученной геопозицией на MainActor.
+    /// - Parameters:
+    ///   - manager: Менеджер, получивший геопозиции.
+    ///   - locations: Полученные геопозиции в порядке обновления.
     nonisolated func locationManager(
         _ manager: CLLocationManager,
         didUpdateLocations locations: [CLLocation]
@@ -106,6 +114,10 @@ extension CurrentLocationProvider: CLLocationManagerDelegate {
         }
     }
 
+    /// Завершает ожидающие запросы ошибкой определения геопозиции на MainActor.
+    /// - Parameters:
+    ///   - manager: Менеджер, сообщивший об ошибке.
+    ///   - error: Причина отказа определения геопозиции.
     nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
         Task { @MainActor in
             resume(throwing: error)

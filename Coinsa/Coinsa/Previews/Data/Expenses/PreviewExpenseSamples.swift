@@ -71,6 +71,14 @@ enum PreviewExpenseSamples {
 // MARK: - Покупки на дневном маршруте
 
 private extension PreviewExpenseSamples {
+    /// Формирует покупки дня с воспроизводимыми вариациями сумм, курсов, способов оплаты и наличия координат.
+    /// - Parameters:
+    ///   - location: Локация, определяющая валюту и особенности покупок.
+    ///   - date: Гражданский день покупок.
+    ///   - dayIndex: Индекс дня для воспроизводимых вариаций примеров.
+    ///   - placeIndices: Индексы мест для каждой покупки дня.
+    ///   - places: Доступные места покупок.
+    ///   - prices: Базовые цены в валюте локации для каждой покупки.
     static func dailyPurchases(
         for location: PreviewLocation,
         on date: PlainDate,
@@ -113,6 +121,13 @@ private extension PreviewExpenseSamples {
         }
     }
 
+    /// Варьирует демонстрационную цену с округлением под валюту и способ оплаты; транспортный слот сохраняет исходную цену.
+    /// - Parameters:
+    ///   - price: Базовая цена в выбранной валюте.
+    ///   - currency: Валюта покупки для выбора шага округления.
+    ///   - slot: Позиция покупки в наборе дня; транспорт использует позицию 1.
+    ///   - index: Индекс для воспроизводимого выбора вариации и дробной части.
+    ///   - paymentMethod: Способ оплаты, влияющий на шаг округления.
     static func dailyAmount(
         _ price: Double,
         in currency: Currency,
@@ -134,6 +149,11 @@ private extension PreviewExpenseSamples {
         return (amount.rounded(.down) + cents).rounded(to: 2)
     }
 
+    /// Создает сегодняшние покупки с обычными тратами и наличной покупкой, исключенной из дневного учета.
+    /// - Parameters:
+    ///   - location: Локация, определяющая валюту и часовой пояс примеров.
+    ///   - date: Гражданский день сегодняшних покупок.
+    ///   - places: Места локации, используемые для координат завтрака и обеда.
     static func todayPurchases(
         for location: PreviewLocation,
         on date: PlainDate,
@@ -174,6 +194,11 @@ private extension PreviewExpenseSamples {
 // MARK: - Покупки до начала локаций
 
 private extension PreviewExpenseSamples {
+    /// Создает предоплаты проживания, билетов и страховки до начала поездки с согласованными валютами и датами.
+    /// - Parameters:
+    ///   - location: Локация, для которой подготавливаются предоплаты.
+    ///   - referenceDay: Общий опорный день для вычисления границ поездки.
+    ///   - nightlyPrice: Базовая цена проживания за день в валюте локации; неположительная отключает предоплату проживания.
     static func advancePayments(
         for location: PreviewLocation,
         referenceDay: PlainDate,
@@ -233,6 +258,10 @@ private extension PreviewExpenseSamples {
         return samples
     }
 
+    /// Подготавливает заранее оплаченные билеты и проживание для предстоящих локаций выбранного сценария.
+    /// - Parameters:
+    ///   - location: Предстоящая локация, определяющая набор предоплат.
+    ///   - referenceDay: Общий опорный день, относительно которого назначаются даты платежей.
     static func upcomingPayments(for location: PreviewLocation, referenceDay: PlainDate) -> [ExpensePreviewSample] {
         let places = PreviewExpenseCatalog.places(for: .belgrade)
         switch location {

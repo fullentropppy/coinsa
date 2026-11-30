@@ -202,6 +202,8 @@ struct EventAnalyticsViewModel {
 
     // MARK: - Публичные методы
 
+    /// Отбирает локации с тратами и сортирует по убыванию суммы, затем по UUID.
+    /// - Parameter slices: Исходные суммы и количества трат по локациям.
     func displayedLocationSlices(from slices: [EventLocationAnalyticsSlice]) -> [EventLocationAnalyticsSlice] {
         slices.filter { $0.expenseCount > 0 }.sorted {
             if $0.homeAmount != $1.homeAmount {
@@ -211,19 +213,28 @@ struct EventAnalyticsViewModel {
         }
     }
 
+    /// Возвращает долю суммы локации в переданном наборе или ноль при неположительном итоге.
+    /// - Parameters:
+    ///   - slice: Локация, долю которой нужно вычислить.
+    ///   - slices: Локации, формирующие общую сумму для сравнения.
     func shareValue(for slice: EventLocationAnalyticsSlice, among slices: [EventLocationAnalyticsSlice]) -> Double {
         let totalAmount = slices.reduce(0) { $0 + $1.homeAmount }
         return totalAmount > 0 ? slice.homeAmount / totalAmount : 0
     }
 
+    /// Возвращает данные выбранного раздела в порядке убывания идентификаторов категорий для стабильного оформления.
+    /// - Parameter metric: Раздел аналитики, определяющий набор данных.
     func displayedSlicesSortedByID(for metric: EventAnalyticsMetric) -> [ExpenseAnalyticsSlice] {
         slices(for: metric).sorted { $0.category.id > $1.category.id }
     }
 
+    /// Возвращает данные выбранного раздела по убыванию суммы в домашней валюте.
+    /// - Parameter metric: Раздел аналитики, определяющий набор данных.
     func displayedSlicesSortedByAmount(for metric: EventAnalyticsMetric) -> [ExpenseAnalyticsSlice] {
         slices(for: metric).sorted { $0.homeAmount > $1.homeAmount }
     }
     
+    /// Готовит модели аналитики подкатегорий с общей длительностью события и исходным пересчетом валют.
     func subcategoryViewModels() -> [ExpenseCategory: EventSubcategoryAnalyticsViewModel] {
         let expensesByCategory = Dictionary(grouping: data.expenses) { $0.category }
         let expensesBySubcategory = Dictionary(grouping: data.expenses) { $0.subcategory }
@@ -244,6 +255,8 @@ struct EventAnalyticsViewModel {
         })
     }
     
+    /// Проверяет доступность раздела с учетом длительности события, сумм трат и наличия локаций.
+    /// - Parameter metric: Проверяемый раздел аналитики.
     func hasAnalytics(for metric: EventAnalyticsMetric) -> Bool {
         switch metric {
         case .summary: true
@@ -253,10 +266,16 @@ struct EventAnalyticsViewModel {
         }
     }
 
+    /// Возвращает количество трат выбранной категории в исходном событии.
+    /// - Parameter category: Категория для подсчета трат.
     func expenseCount(for category: ExpenseCategory) -> Int {
         data.expenses.lazy.filter { $0.category == category }.count
     }
 
+    /// Возвращает долю суммы категории в выбранном разделе или ноль при неположительном итоге.
+    /// - Parameters:
+    ///   - slice: Категория, долю которой нужно вычислить.
+    ///   - metric: Раздел аналитики, задающий общий набор сумм.
     func shareValue(for slice: ExpenseAnalyticsSlice, metric: EventAnalyticsMetric) -> Double {
         let totalHomeAmount = displayedSlicesSortedByID(for: metric).reduce(0) { $0 + $1.homeAmount }
         return totalHomeAmount > 0 ? slice.homeAmount / totalHomeAmount : 0

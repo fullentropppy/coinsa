@@ -518,6 +518,10 @@ final class ExpenseEditViewModel: Identifiable {
     
     // MARK: - Операции с валютой
     
+    /// Меняет валюту траты и пересчитывает суммы после обновления курса, сохраняя выбранную сторону ввода.
+    /// - Parameters:
+    ///   - newCurrency: Новая валюта траты.
+    ///   - currencyPairSide: Сторона пары, сумму которой нужно сохранить при пересчете.
     func updateExpenseCurrency(_ newCurrency: Currency, currencyPairSide: CurrencyPairSide) {
         guard newCurrency != expenseCurrency else { return }
         
@@ -536,6 +540,8 @@ final class ExpenseEditViewModel: Identifiable {
         }
     }
     
+    /// Возвращает домашнюю валюту или валюту траты для выбранной стороны пары.
+    /// - Parameter currencyPairSide: Основная сторона соответствует домашней валюте, котируемая — валюте траты.
     func currency(for currencyPairSide: CurrencyPairSide) -> Currency {
         switch currencyPairSide {
         case .base: homeCurrency
@@ -545,10 +551,16 @@ final class ExpenseEditViewModel: Identifiable {
     
     // MARK: - Операции с суммой
     
+    /// Возвращает сумму черновика для выбранной стороны валютной пары.
+    /// - Parameter currencyPairSide: Сторона пары: домашняя валюта или валюта траты.
     func amount(for currencyPairSide: CurrencyPairSide) -> Double {
         amountManager.amount(for: currencyPairSide)
     }
     
+    /// Обновляет введенную сумму и пересчитывает вторую сторону с учетом способа оплаты и корректировки.
+    /// - Parameters:
+    ///   - newValue: Новое значение суммы в валюте ввода.
+    ///   - inputCurrency: Сторона пары, в которой пользователь задает сумму.
     func updateAmount(_ newValue: Double, for inputCurrency: CurrencyPairSide) {
         amountInputSide = inputCurrency
         amountManager.updateAmount(
@@ -560,6 +572,10 @@ final class ExpenseEditViewModel: Identifiable {
     
     // MARK: - Операции с курсом обмена
     
+    /// Обновляет курс к домашней валюте и пересчитывает суммы при положительном значении курса.
+    /// - Parameters:
+    ///   - newRate: Новый курс одной единицы валюты траты к домашней валюте.
+    ///   - currencyPairSide: Сторона пары, сумму которой нужно сохранить при пересчете.
     func updateRateExpenseToBase(_ newRate: Double, currencyPairSide: CurrencyPairSide) {
         homeCurrencyConverter.updateRate(newRate)
         if newRate > 0 {
@@ -570,10 +586,13 @@ final class ExpenseEditViewModel: Identifiable {
         }
     }
     
+    /// Обновляет отдельный курс валюты траты к валюте локации.
+    /// - Parameter newRate: Новый курс одной единицы валюты траты к валюте локации.
     func updateRateExpenseToLocation(_ newRate: Double) {
         locationCurrencyConverter.updateRate(newRate)
     }
     
+    /// Однократно загружает начальные курсы новой траты; при копировании и переносе запрашивает только недостающий курс назначения.
     func loadInitialRateIfNeeded() {
         guard !hasLoadedInitialRates && !isEdit else { return }
         
@@ -588,6 +607,8 @@ final class ExpenseEditViewModel: Identifiable {
         requestInitialRateExpenseToLocationIfNeeded()
     }
     
+    /// Запрашивает курс к домашней валюте и пересчитывает суммы после успешной загрузки.
+    /// - Parameter inputCurrency: Сторона пары, сумму которой нужно сохранить при пересчете.
     func requestRateExpenseToBaseRefresh(for inputCurrency: CurrencyPairSide = .base) {
         homeCurrencyConverter.requestRateRefresh { [weak self] _ in
             guard let self else { return }
@@ -598,10 +619,12 @@ final class ExpenseEditViewModel: Identifiable {
         }
     }
     
+    /// Запрашивает обновление отдельного курса валюты траты к валюте локации.
     func requestRateExpenseToLocationRefresh() {
         locationCurrencyConverter.requestRateRefresh()
     }
     
+    /// После начальной загрузки домашнего курса пересчитывает сумму и обновляет снимок, чтобы автоподстановка не считалась правкой.
     private func requestInitialRateExpenseToBaseIfNeeded() {
         guard showsRateExpenseToBase else { return }
         
@@ -615,6 +638,7 @@ final class ExpenseEditViewModel: Identifiable {
         }
     }
     
+    /// Подгружает необходимый курс локации и отражает автоподстановку в исходном снимке изменений.
     private func requestInitialRateExpenseToLocationIfNeeded() {
         guard showsRateExpenseToLocation else { return }
         
@@ -623,6 +647,7 @@ final class ExpenseEditViewModel: Identifiable {
         }
     }
 
+    /// Обновляет в исходном снимке только автоподставленные курсы и место, сохраняя базовые значения остальных полей.
     private func syncInitialSnapshotWithCurrentValues() {
         initialSnapshot = Snapshot(
             date: initialSnapshot.date,
@@ -642,12 +667,15 @@ final class ExpenseEditViewModel: Identifiable {
     
     // MARK: - Операции с датой
 
+    /// Подставляет текущие гражданские дату и время в черновик траты.
     func updateDateToNow() {
         date = CivilDateTime.now.storedDate
     }
 
     // MARK: - Операции с категорией
     
+    /// Меняет категорию и подставляет соответствующую подкатегорию по умолчанию.
+    /// - Parameter newCategory: Новая категория траты.
     func updateCategory(_ newCategory: ExpenseCategory) {
         category = newCategory
         subcategory = .defaultValue(with: category)
@@ -655,11 +683,19 @@ final class ExpenseEditViewModel: Identifiable {
     
     // MARK: - Операции с оплатой
     
+    /// Меняет способ оплаты и пересчитывает суммы с применимой корректировкой курса.
+    /// - Parameters:
+    ///   - method: Новый способ оплаты.
+    ///   - currencyPairSide: Сторона пары, сумму которой нужно сохранить при пересчете.
     func updatePaymentMethod(_ method: PaymentMethod, currencyPairSide: CurrencyPairSide) {
         paymentMethod = method
         syncExchangeAdjustmentAndRecalculate(currencyPairSide: currencyPairSide)
     }
     
+    /// Обновляет корректировку курса и пересчитывает суммы с учетом способа оплаты.
+    /// - Parameters:
+    ///   - newAdjustment: Новая процентная корректировка курса.
+    ///   - currencyPairSide: Сторона пары, сумму которой нужно сохранить при пересчете.
     func updateExchangeAdjustment(_ newAdjustment: Double, currencyPairSide: CurrencyPairSide) {
         exchangeAdjustment = newAdjustment
         syncExchangeAdjustmentAndRecalculate(currencyPairSide: currencyPairSide)
@@ -672,10 +708,14 @@ final class ExpenseEditViewModel: Identifiable {
     
     // MARK: - Операции с координатами
 
+    /// Заменяет или очищает место траты в черновике.
+    /// - Parameter newCoordinate: Новые координаты или nil для удаления места траты.
     func updateCoordinate(_ newCoordinate: Coordinate?) {
         coordinate = newCoordinate
     }
 
+    /// Автоматически подставляет место только новой траты без координат и обновляет исходный снимок изменений.
+    /// - Parameter location: Полученная текущая геопозиция.
     func applyResolvedCurrentLocation(_ location: CLLocation) {
         guard !isEdit && !isCopy && !isMove && coordinate == nil else { return }
 
@@ -693,6 +733,8 @@ final class ExpenseEditViewModel: Identifiable {
         isGeneralExpense ? storedRateExpenseToHome : (isExpenseLocationCurrency ? 1 : rateExpenseToLocation)
     }
     
+    /// Сохраняет черновик через репозиторий, выбирая создание, изменение или перенос существующей траты.
+    /// - Parameter repository: Репозиторий для проверки и записи траты в текущем контексте.
     func save(using repository: ExpenseRepository) throws {
         if let expense = expense ?? moveContext?.expense {
             try repository.update(

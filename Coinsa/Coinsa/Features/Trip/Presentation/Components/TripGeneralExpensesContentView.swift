@@ -53,7 +53,7 @@ struct TripGeneralExpensesContentView: View {
 
 // MARK: - Превью
 
-#Preview("Editing") {
+#Preview("With Expenses") {
     @Previewable @State var preview = TripPreviewData(includeLocations: true, includeExpenses: true)
 
     NavigationStack {
@@ -70,7 +70,7 @@ struct TripGeneralExpensesContentView: View {
     .environment(preview.settingsStore)
 }
 
-#Preview("Creating") {
+#Preview("Without Expenses") {
     @Previewable @State var preview = TripPreviewData()
 
     NavigationStack {

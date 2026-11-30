@@ -145,6 +145,12 @@ enum PreviewGenerator {
 // MARK: - Конструкторы данных
 
 private extension PreviewGenerator {
+    /// Создает поездку с общими авиабилетами и необязательными локациями относительно единого опорного дня.
+    /// - Parameters:
+    ///   - data: Предопределенные параметры поездки.
+    ///   - options: Настройки включения локаций, трат и общих авиабилетов.
+    ///   - referenceDay: Общий календарный день для вычисления дат примеров.
+    ///   - createdAt: Общая дата создания и обновления синтетических записей.
     static func makeTrip(
         from data: PreviewTrip,
         with options: PreviewOptions,
@@ -180,6 +186,13 @@ private extension PreviewGenerator {
         return trip
     }
 
+    /// Создает локацию и ее траты, вычитая стоимость вынесенных общих авиабилетов из бюджета без изменения остальных сумм.
+    /// - Parameters:
+    ///   - data: Предопределенные параметры локации.
+    ///   - trip: Родительская поездка синтетической локации.
+    ///   - options: Настройки включения трат и выделения общих авиабилетов.
+    ///   - referenceDay: Общий календарный день для вычисления дат примеров.
+    ///   - createdAt: Общая дата создания и обновления синтетических записей.
     static func makeLocation(
         from data: PreviewLocation,
         to trip: Trip,
@@ -225,6 +238,10 @@ private extension PreviewGenerator {
         return makeExpense(from: sample, location: location, trip: trip, exchangeAdjustment: location.exchangeAdjustment, createdAt: createdAt)
     }
 
+    /// Пересчитывает пример траты в домашнюю валюту с вариацией курса и правилами корректировки по способу оплаты.
+    /// - Parameters:
+    ///   - sample: Пример суммы, валюты, курса и способа оплаты.
+    ///   - exchangeAdjustment: Процентная корректировка курса локации для расчета траты.
     static func homeAmount(for sample: ExpensePreviewSample, exchangeAdjustment: Double) -> Double {
         let expenseRate = sample.currency == .rub ? 1 : PreviewExchangeRates.toHome(for: sample.currency) * sample.rateVariation
         let calculation = ExpenseCalculationContext(
@@ -235,6 +252,13 @@ private extension PreviewGenerator {
         return sample.amount * calculation.exchangeRate(from: .expense, to: .home)
     }
 
+    /// Создает синтетическую трату с одним владельцем, согласованными курсами и фактическим моментом в поясе примера.
+    /// - Parameters:
+    ///   - sample: Гражданские дата и время, сумма и остальные параметры траты.
+    ///   - location: Локация-владелец или nil для общей траты поездки.
+    ///   - trip: Поездка, задающая владельца общей траты.
+    ///   - exchangeAdjustment: Процентная корректировка курса для расчета домашней суммы.
+    ///   - createdAt: Общая дата создания и обновления синтетической записи.
     static func makeExpense(
         from sample: ExpensePreviewSample,
         location: Location?,

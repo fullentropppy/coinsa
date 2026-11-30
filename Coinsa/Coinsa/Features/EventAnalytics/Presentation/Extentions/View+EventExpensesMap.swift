@@ -11,6 +11,10 @@ extension View {
     // MARK: - Публичные методы
 
     /// Добавляет кнопку и полноэкранную карту мест переданных трат.
+    /// - Parameters:
+    ///   - expenses: Траты, доступные для отображения на карте.
+    ///   - screenContextSubtitle: Подзаголовок с контекстом поездки или локации.
+    ///   - navigationTitle: Заголовок полноэкранной карты.
     func eventExpensesMap(
         expenses: [Expense],
         screenContextSubtitle: String,
@@ -38,6 +42,8 @@ private struct EventExpensesMapModifier: ViewModifier {
 
     // MARK: - Тело View
 
+    /// Подключает карту только при наличии допустимых мест трат и захватывает данные назначения без исходного View.
+    /// - Parameter content: Представление, в тулбар которого добавляется переход к карте.
     func body(content: Content) -> some View {
         let hasExpensePlaces = ExpenseMapItem.hasItems(for: expenses)
 

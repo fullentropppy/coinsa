@@ -86,6 +86,8 @@ final class DecimalInputState {
 
     // MARK: - Кастомная клавиатура
 
+    /// Добавляет одну ASCII-цифру или десятичный разделитель с учетом допустимой точности.
+    /// - Parameter character: Один вводимый символ; остальные значения пропускаются.
     func append(_ character: String) {
         guard character.count == 1, let ch = character.first else { return }
 
@@ -98,21 +100,27 @@ final class DecimalInputState {
         appendDigit(ch)
     }
 
+    /// Удаляет последний символ числового черновика, если он непустой.
     func deleteLast() {
         guard !text.isEmpty else { return }
         text.removeLast()
     }
 
+    /// Очищает текст числового ввода.
     func clear() {
         text = ""
     }
 
     // MARK: - Программные изменения
 
+    /// Подставляет отформатированное положительное значение без обязательных дробных нулей; неположительное очищает ввод.
+    /// - Parameter newValue: Число для программной подстановки.
     func set(_ newValue: Double) {
         text = format(newValue, minFraction: 0)
     }
 
+    /// Заменяет черновик очищенным вводом и возвращает принятый текст.
+    /// - Parameter newText: Исходный текст для фильтрации символов и ограничения дробной части.
     @discardableResult
     func replaceText(_ newText: String) -> String {
         let sanitized = sanitize(newText)
@@ -120,6 +128,7 @@ final class DecimalInputState {
         return sanitized
     }
 
+    /// Завершает ввод форматированием значения с заданным количеством дробных знаков.
     func commit() {
         text = format(value, minFraction: maxFractionDigits)
     }
@@ -153,6 +162,8 @@ final class DecimalInputState {
         text.append(digit)
     }
 
+    /// Оставляет ASCII-цифры и первый десятичный разделитель, обрезая дробную часть до разрешенной точности.
+    /// - Parameter input: Исходный текст числового ввода.
     private func sanitize(_ input: String) -> String {
         var result = ""
         var separatorUsed = false

@@ -21,10 +21,13 @@ struct ClusteredExpensesMap: UIViewRepresentable {
 
     // MARK: - UIViewRepresentable
 
+    /// Создает координатор для синхронизации меток, камеры и действий карты.
     func makeCoordinator() -> Coordinator {
         Coordinator(self)
     }
 
+    /// Создает карту с кластеризацией, отложенным охватом меток и восстановлением сохраненной камеры.
+    /// - Parameter context: Контекст SwiftUI с координатором карты.
     func makeUIView(context: Context) -> ExpensesMKMapView {
         let map = ExpensesMKMapView()
         map.delegate = context.coordinator
@@ -44,6 +47,10 @@ struct ClusteredExpensesMap: UIViewRepresentable {
         return map
     }
 
+    /// Обновляет отступы карты и передает координатору актуальные метки и запрос охвата.
+    /// - Parameters:
+    ///   - map: Существующее представление карты.
+    ///   - context: Контекст SwiftUI с координатором карты.
     func updateUIView(_ map: ExpensesMKMapView, context: Context) {
         map.layoutMargins = UIEdgeInsets(
             top: contentInsets.top + MapLayout.controlsInset,
@@ -54,6 +61,10 @@ struct ClusteredExpensesMap: UIViewRepresentable {
         context.coordinator.update(self, on: map)
     }
 
+    /// Отключает делегат и обработчик размеров при удалении карты из SwiftUI.
+    /// - Parameters:
+    ///   - map: Представление карты, завершающее работу.
+    ///   - coordinator: Координатор удаляемой карты.
     static func dismantleUIView(_ map: ExpensesMKMapView, coordinator: Coordinator) {
         map.delegate = nil
         map.onLayout = nil
@@ -68,6 +79,7 @@ final class ExpensesMKMapView: MKMapView {
 
     // MARK: - Жизненный цикл
 
+    /// Сообщает об обновлении размеров, чтобы отложенный охват меток выполнялся после компоновки карты.
     override func layoutSubviews() {
         super.layoutSubviews()
         onLayout?(self)

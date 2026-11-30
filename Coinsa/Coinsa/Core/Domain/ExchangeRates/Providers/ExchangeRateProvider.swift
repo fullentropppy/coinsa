@@ -55,6 +55,7 @@ struct ExchangeRateLoadingError: LocalizedError {
     // MARK: - Инициализация
     
     /// Создает ошибку загрузки курса с необязательным описанием причины.
+    /// - Parameter details: Необязательное описание причины отказа загрузки.
     init(details: String? = nil) {
         self.details = details
     }

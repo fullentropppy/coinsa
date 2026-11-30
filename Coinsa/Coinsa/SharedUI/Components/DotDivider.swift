@@ -35,6 +35,7 @@ struct DotDivider: View {
 // MARK: - Предопределенные варианты
 
 extension DotDivider {
+    /// Создает компактный разделитель со вторичным цветом и размером для строки метаданных.
     static func secondarySmall() -> some View {
         DotDivider(font: AppTextStyle.secondaryFootnote.font, color: AppTextStyle.secondaryFootnote.color)
     }

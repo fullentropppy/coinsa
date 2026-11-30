@@ -86,7 +86,7 @@ struct EmptyStateView: View {
 
 // MARK: - Превью
 
-#Preview {
+#Preview("With Action") {
     EmptyStateView(
         icon: Trip.primaryIcon,
         title: .tripEmptyStateTitle,
@@ -96,7 +96,7 @@ struct EmptyStateView: View {
     )
 }
 
-#Preview {
+#Preview("Title Only") {
     EmptyStateView(
         icon: AppSymbols.map,
         title: .analyticsExpensePlacesEmptyStateTitle

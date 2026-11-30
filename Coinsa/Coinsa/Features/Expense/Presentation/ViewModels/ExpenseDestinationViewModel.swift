@@ -88,6 +88,10 @@ final class ExpenseDestinationViewModel {
 
     // MARK: - Действия
 
+    /// Готовит черновик копирования или переноса в выбранную локацию после проверки принадлежности контексту.
+    /// - Parameters:
+    ///   - location: Локация назначения в текущей поездке.
+    ///   - context: Контекст исходной траты, поездки и выбранной локации.
     func select(_ location: Location, in context: ModelContext) {
         guard draft == nil else { return }
         guard source.modelContext === context, sourceTrip?.modelContext === context,
@@ -101,6 +105,8 @@ final class ExpenseDestinationViewModel {
         if draft == nil { errorMessage = .expenseEditorUnavailableMessage }
     }
 
+    /// Готовит черновик копирования или переноса в общие траты исходной поездки.
+    /// - Parameter context: Контекст исходной траты и ее поездки.
     func selectGeneralExpenses(in context: ModelContext) {
         guard draft == nil else { return }
         prepareGeneralDraft(in: context)

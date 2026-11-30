@@ -47,6 +47,7 @@ final class AmountManager {
     /// - Parameters:
     ///   - newValue: Новое значение суммы.
     ///   - currencyPairSide: Валюта, в которой задается новое значение.
+    ///   - useExchangeAdjustment: Применять корректировку курса при пересчете суммы.
     func updateAmount(_ newValue: Double, for currencyPairSide: CurrencyPairSide, useExchangeAdjustment: Bool = true) {
         switch currencyPairSide {
         case .base:
@@ -65,21 +66,27 @@ final class AmountManager {
     }
     
     /// Обновляет только сумму в основной валюте (пересчитывает котируемую).
-    /// - Parameter newValue: Новое значение в основной валюте.
+    /// - Parameters:
+    ///   - newValue: Новое значение в основной валюте.
+    ///   - useExchangeAdjustment: Применять корректировку курса при пересчете суммы.
     func updateBaseAmount(_ newValue: Double, useExchangeAdjustment: Bool = true) {
         baseAmount = newValue
         quoteAmount = converter.convertToQuote(fromBase: newValue, useExchangeAdjustment: useExchangeAdjustment)
     }
     
     /// Обновляет только сумму в котируемой валюте (пересчитывает основную).
-    /// - Parameter newValue: Новое значение в котируемой валюте.
+    /// - Parameters:
+    ///   - newValue: Новое значение в котируемой валюте.
+    ///   - useExchangeAdjustment: Применять корректировку курса при пересчете суммы.
     func updateQuoteAmount(_ newValue: Double, useExchangeAdjustment: Bool = true) {
         quoteAmount = newValue
         baseAmount = converter.convertToBase(fromQuote: newValue, useExchangeAdjustment: useExchangeAdjustment)
     }
     
     /// Обновляет суммы после изменения курса обмена.
-    /// - Parameter currencyPairSide: Валюта, значение которой остается неизменным при пересчете.
+    /// - Parameters:
+    ///   - currencyPairSide: Валюта, значение которой остается неизменным при пересчете.
+    ///   - useExchangeAdjustment: Применять корректировку курса при пересчете суммы.
     func updateFromRateChange(for currencyPairSide: CurrencyPairSide, useExchangeAdjustment: Bool = true) {
         let currentAmount = amount(for: currencyPairSide)
         updateAmount(currentAmount, for: currencyPairSide, useExchangeAdjustment: useExchangeAdjustment)

@@ -60,6 +60,7 @@ final class AppUpdateManager {
 
     // MARK: - Публичные методы
 
+    /// Проверяет новую сборку с учетом интервала, отмены и запрета параллельных запросов; ошибки не мешают работе приложения.
     func checkIfNeeded() async {
         guard isEnabled, !isChecking, !Task.isCancelled, let installedRelease else { return }
         let checkDate = now()
@@ -87,6 +88,7 @@ final class AppUpdateManager {
         }
     }
 
+    /// Скрывает текущее уведомление, сохраняя возможность повторного показа после следующей проверки.
     func dismissUpdate() {
         availableUpdate = nil
     }

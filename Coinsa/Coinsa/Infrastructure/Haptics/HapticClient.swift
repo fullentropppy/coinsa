@@ -18,6 +18,7 @@ extension HapticClient {
     // MARK: - Методы
 
     /// Возвращает клиент, проверяющий разрешение перед каждым тактильным откликом.
+    /// - Parameter isEnabled: Проверка разрешения, вызываемая перед каждым откликом.
     func enabled(when isEnabled: @escaping () -> Bool) -> HapticClient {
         HapticClient { type in
             guard isEnabled() else { return }

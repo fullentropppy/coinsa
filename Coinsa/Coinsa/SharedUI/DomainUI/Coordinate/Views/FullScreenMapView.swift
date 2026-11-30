@@ -221,6 +221,7 @@ struct FullScreenMapView: View {
 
     // MARK: - Действия
 
+    /// Определяет геопозицию и перемещает черновик метки с камерой; отмена не показывает ошибку пользователю.
     private func determineCurrentLocation() async {
         guard !isGeolocating else { return }
         isGeolocating = true

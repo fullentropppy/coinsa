@@ -19,6 +19,8 @@ struct LocationGroupedExpensesViewModel: Equatable {
 
         // MARK: - Публичные методы
 
+        /// Проверяет соответствие траты выбранной подкатегории или гражданскому дню.
+        /// - Parameter expense: Трата для проверки фильтра.
         func includes(_ expense: Expense) -> Bool {
             switch self {
             case .subcategory(let subcategory):

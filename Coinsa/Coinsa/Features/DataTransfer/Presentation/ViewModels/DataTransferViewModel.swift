@@ -192,10 +192,6 @@ final class DataTransferViewModel {
 
     // MARK: - Уведомления
 
-    /// Показывает ошибку без закрытия сводки, чтобы сохранить возможность повторить импорт.
-    /// - Parameters:
-    ///   - error: Ошибка чтения, проверки или сохранения.
-    ///   - fallback: Сообщение для ошибки, не относящейся к проверкам формата.
     private func showError(_ error: Error, fallback: LocalizedStringResource) {
         showNotice(title: .dataTransferErrorTitle, message: errorMessage(for: error, fallback: fallback), isError: true)
     }
@@ -220,7 +216,6 @@ final class DataTransferViewModel {
         }
     }
 
-    /// Сообщает об отсутствии изменений без открытия сводки и без записи в хранилище.
     private func showImportUnchangedNotice() {
         showNotice(title: .dataTransferImportEmptyStateTitle, message: .dataTransferImportEmptyStateDescription)
     }
@@ -241,11 +236,6 @@ final class DataTransferViewModel {
         }
     }
 
-    /// Обновляет содержимое уведомления до его показа на активном экране.
-    /// - Parameters:
-    ///   - title: Заголовок уведомления.
-    ///   - message: Текст уведомления.
-    ///   - isError: Признак ошибочного результата.
     private func showNotice(title: LocalizedStringResource, message: LocalizedStringResource, isError: Bool = false) {
         noticeTitle = title
         noticeMessage = message

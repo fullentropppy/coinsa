@@ -66,6 +66,8 @@ struct ConfirmationAlertModifier: ViewModifier {
     
     // MARK: - Тело View
     
+    /// Подключает подтверждение и отмену действия с заданными тактильными откликами.
+    /// - Parameter content: Исходное представление, на котором показывается подтверждение.
     func body(content: Content) -> some View {
         content
             .alert(title, isPresented: isPresented) {

@@ -53,10 +53,16 @@ struct EventSubcategoryAnalyticsViewModel: Equatable {
 
     // MARK: - Публичные методы
 
+    /// Возвращает полные и среднедневные суммы трат выбранной подкатегории.
+    /// - Parameter subcategory: Подкатегория, для которой строится сводка.
     func expensesSummary(for subcategory: ExpenseSubcategory) -> EventAnalyticsExpensesSummary {
         makeExpensesSummary(for: expensesBySubcategory[subcategory] ?? [])
     }
 
+    /// Возвращает долю суммы подкатегории в переданном наборе или ноль при неположительном итоге.
+    /// - Parameters:
+    ///   - slice: Подкатегория, долю которой нужно вычислить.
+    ///   - slices: Подкатегории, формирующие общую сумму для сравнения.
     func shareValue(for slice: ExpenseSubcategoryAnalyticsSlice, among slices: [ExpenseSubcategoryAnalyticsSlice]) -> Double {
         let totalHomeAmount = slices.reduce(0) { $0 + $1.homeAmount }
         return totalHomeAmount > 0 ? slice.homeAmount / totalHomeAmount : 0
@@ -64,6 +70,8 @@ struct EventSubcategoryAnalyticsViewModel: Equatable {
 
     // MARK: - Вспомогательные методы
 
+    /// Считает полные и среднедневные суммы в домашней валюте, затем переводит итоги сохраненным курсом локации.
+    /// - Parameter expenses: Траты категории или выбранной подкатегории для сводки.
     private func makeExpensesSummary(for expenses: [Expense]) -> EventAnalyticsExpensesSummary {
         let homeAmount = expenses.reduce(0) { $0 + $1.homeAmount }
         let dailyHomeAmount = homeAmount / max(Double(totalDays), 1)

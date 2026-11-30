@@ -51,6 +51,8 @@ final class LocationBudgetTransferViewModel {
 
     // MARK: - Методы
 
+    /// Проверяет наличие положительного остатка и доступной локации назначения в той же поездке.
+    /// - Parameter source: Локация, из которой предполагается перенести остаток.
     static func canTransfer(from source: Location) -> Bool {
         !source.isDeleted
             && source.trip?.isDeleted == false
@@ -58,6 +60,8 @@ final class LocationBudgetTransferViewModel {
             && !destinations(for: source).isEmpty
     }
 
+    /// Фиксирует получателя, сумму и домашнюю валюту для последующего подтверждения переноса.
+    /// - Parameter destination: Выбранная локация назначения.
     func select(_ destination: Location) {
         guard canTransfer, let trip = source.trip else { return }
 
@@ -74,6 +78,10 @@ final class LocationBudgetTransferViewModel {
         isShowingConfirmation = true
     }
 
+    /// Сохраняет подтвержденный перенос и возвращает сумму; при ошибке сохраняет сообщение и возвращает nil.
+    /// - Parameters:
+    ///   - selection: Подтвержденные получатель, сумма и домашняя валюта.
+    ///   - repository: Репозиторий для повторной проверки и записи бюджетов.
     func transfer(_ selection: Selection, using repository: LocationRepository) -> Double? {
         do {
             return try repository.transferBudget(

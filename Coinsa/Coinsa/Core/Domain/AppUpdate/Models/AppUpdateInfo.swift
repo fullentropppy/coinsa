@@ -28,6 +28,8 @@ struct AppUpdateInfo: Decodable {
 
     // MARK: - Методы
 
+    /// Возвращает непустое описание релиза для выбранного языка с резервными вариантами en и ru.
+    /// - Parameter locale: Локаль, определяющая предпочтительный язык описания.
     func localizedReleaseNotes(locale: Locale) -> String {
         let language = locale.language.languageCode?.identifier ?? "en"
         for key in [language, "en", "ru"] {

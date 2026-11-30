@@ -9,6 +9,8 @@
 enum LocationGrouping {
     // MARK: - Методы
 
+    /// Группирует локации в порядке текущих, предстоящих и завершенных; текущие сортирует по началу убывающе, остальные — возрастающе.
+    /// - Parameter locations: Локации для группировки и сортировки.
     static func grouped(_ locations: [Location]) -> [(status: EventStatus, locations: [Location])] {
         let grouped = Dictionary(grouping: locations) { $0.status }
         let statusOrder: [EventStatus] = [.ongoing, .upcoming, .completed]

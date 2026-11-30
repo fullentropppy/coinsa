@@ -45,11 +45,13 @@ struct CurrencyCodeText: View {
 
 extension CurrencyCodeText {
     /// Стандартный код валюты (полужирный моноширинный шрифт).
+    /// - Parameter currency: Валюта, код которой нужно отобразить.
     static func standard(_ currency: Currency) -> some View {
         CurrencyCodeText(currency, font: .body.monospaced().weight(.medium), color: .secondary)
     }
     
     /// Компактный код валюты (мелкий полужирный моноширинный шрифт).
+    /// - Parameter currency: Валюта, код которой нужно отобразить.
     static func secondarySmall(_ currency: Currency) -> some View {
         CurrencyCodeText(currency, font: .footnote.monospaced().weight(.medium), color: .secondary)
     }

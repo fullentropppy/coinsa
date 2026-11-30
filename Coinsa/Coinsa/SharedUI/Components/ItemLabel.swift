@@ -61,7 +61,7 @@ struct ItemLabel: View {
 
 // MARK: - Превью
 
-#Preview {
+#Preview("Categories and Payment Methods") {
     VStack(spacing: 40) {
         VStack(alignment: .leading, spacing: 20) {
             ForEach(ExpenseCategory.allCases, id: \.self) { category in
@@ -76,7 +76,7 @@ struct ItemLabel: View {
     }
 }
 
-#Preview {
+#Preview("Currencies") {
     VStack(alignment: .leading, spacing: 20) {
         Currency.defaultValue.makeLabel()
         Currency.jpy.makeLabel()

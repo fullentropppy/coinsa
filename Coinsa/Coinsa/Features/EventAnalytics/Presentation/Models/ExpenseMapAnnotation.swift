@@ -22,6 +22,7 @@ final class ExpenseMapAnnotation: NSObject, MKAnnotation {
     // MARK: - Инициализация
 
     /// Создает аннотацию карты для переданного элемента расходов.
+    /// - Parameter item: Снимок координаты, идентификатора и оформления траты.
     init(item: ExpenseMapItem) {
         self.item = item
         super.init()

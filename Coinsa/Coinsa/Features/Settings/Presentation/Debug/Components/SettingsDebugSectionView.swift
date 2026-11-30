@@ -107,6 +107,8 @@ struct SettingsDebugSectionView: View {
         pendingAction = .deleteAllData
     }
 
+    /// Выполняет выбранную операцию демоданных и показывает результат или ошибку после сброса подтверждения.
+    /// - Parameter action: Операция загрузки примеров или удаления данных.
     private func perform(_ action: DebugAction) {
         pendingAction = nil
 

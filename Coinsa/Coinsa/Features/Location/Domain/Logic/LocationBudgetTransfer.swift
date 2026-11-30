@@ -62,6 +62,8 @@ struct LocationBudgetTransfer {
 
     // MARK: - Методы
 
+    /// Возвращает положительный остаток в домашней валюте или nil при недопустимых суммах и отсутствии остатка.
+    /// - Parameter location: Локация, бюджет и траты которой проверяются перед переносом.
     static func availableHomeAmount(from location: Location) -> Double? {
         let expensesAmount = location.calculateExpensesAmount(in: .home)
         let balance = location.calculateBudgetBalance(in: .home)

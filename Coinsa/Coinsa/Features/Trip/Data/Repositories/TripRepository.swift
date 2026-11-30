@@ -140,8 +140,6 @@ struct TripRepository {
     
     // MARK: - Нормализация
     
-    /// Нормализует значения поездки.
-    /// - Parameter trip: Поездка для нормализации значений.
     private func normalizeTripData(_ trip: Trip) {
         trip.name = trip.name.trimmed
         trip.storedStartDate = trip.storedStartDate.storedPlainDate(using: .utc)

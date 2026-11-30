@@ -136,6 +136,7 @@ extension DateLabel {
     /// - Parameters:
     ///   - date: Отображаемая дата.
     ///   - showsTime: Отображать время. По умолчанию `true`.
+    ///   - calendar: Параметр не используется: календарные компоненты форматируются в UTC.
     /// - Returns: Метка с мелким шрифтом и вторичным цветом.
     static func secondarySmall(
         _ date: CivilDateTime,
@@ -166,6 +167,7 @@ extension DateLabel {
     ///   - startDate: Начальная дата диапазона.
     ///   - endDate: Конечная дата диапазона.
     ///   - showsTime: Отображать время. По умолчанию `false`.
+    ///   - calendar: Параметр не используется: календарные компоненты форматируются в UTC.
     /// - Returns: Метка с мелким шрифтом и вторичным цветом.
     static func secondarySmall(
         from startDate: PlainDate,

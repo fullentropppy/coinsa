@@ -43,6 +43,10 @@ struct LocationExchangeRateUpdate {
 
     // MARK: - Методы
 
+    /// Отбирает доступные текущие и предстоящие локации поездки для обновления курсов.
+    /// - Parameters:
+    ///   - trip: Поездка, локации которой нужно проверить.
+    ///   - day: Гражданский день, относительно которого определяются завершенные локации.
     static func availableLocations(in trip: Trip, on day: PlainDate = .today) -> [Location] {
         guard !trip.isDeleted, let context = trip.modelContext else { return [] }
 

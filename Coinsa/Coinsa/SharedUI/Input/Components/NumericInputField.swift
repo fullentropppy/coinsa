@@ -113,6 +113,7 @@ struct NumericInputField: View {
     
     // MARK: - Приватные методы
     
+    /// Синхронизирует очищенный текст с числовым значением только при изменении ввода пользователем, сохраняя исходную точность до правки.
     private func updateInputFromText() {
         guard textFieldText != state.text else { return }
         let previousInputText = state.replaceText(state.text)
@@ -133,6 +134,7 @@ struct NumericInputField: View {
         value = state.value
     }
 
+    /// Завершает форматирование ввода и записывает значение только при пользовательских изменениях перед вызовом обработчика завершения.
     private func commit() {
         updateInputFromText()
         state.commit()

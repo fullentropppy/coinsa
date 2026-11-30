@@ -20,10 +20,14 @@ struct ExpenseMapItem: Identifiable, Equatable {
 
     // MARK: - Публичные методы
 
+    /// Проверяет наличие хотя бы одной доступной траты с допустимыми координатами.
+    /// - Parameter expenses: Исходные траты для проверки возможности показа карты.
     static func hasItems(for expenses: [Expense]) -> Bool {
         expenses.contains { validCoordinate(for: $0) != nil }
     }
 
+    /// Создает снимки меток, пропуская удаленные, отсоединенные от контекста и лишенные допустимых координат траты.
+    /// - Parameter expenses: Исходные траты для формирования меток карты.
     static func items(for expenses: [Expense]) -> [ExpenseMapItem] {
         expenses.compactMap { expense in
             guard let coordinate = validCoordinate(for: expense) else { return nil }

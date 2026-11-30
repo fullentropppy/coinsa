@@ -23,6 +23,7 @@ struct AppUpdateService {
 
     // MARK: - Методы
 
+    /// Загружает конфигурацию обновлений без локального кеша и отклоняет неуспешный HTTP-ответ или неподдерживаемый формат.
     func fetchUpdate() async throws -> AppUpdateInfo {
         var request = URLRequest(
             url: AppUpdateConfig.endpoint,

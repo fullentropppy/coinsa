@@ -76,7 +76,7 @@ struct LocationDestinationSections: View {
 
 // MARK: - Превью
 
-#Preview("Editing") {
+#Preview("Budget Transfer") {
     @Previewable @State var preview = TripPreviewData(.asia, includeLocations: true)
 
     List {
@@ -92,7 +92,7 @@ struct LocationDestinationSections: View {
     .environment(preview.settingsStore)
 }
 
-#Preview("Creating") {
+#Preview("Expense Destination") {
     @Previewable @State var preview = TripPreviewData(.asia, includeLocations: true)
 
     List {

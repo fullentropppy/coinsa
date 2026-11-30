@@ -193,11 +193,6 @@ nonisolated struct DataTransferPlan: Equatable, Sendable {
         return changes
     }
 
-    /// Собирает итоговые записи для проверки связей и валют до изменения хранилища.
-    /// - Parameters:
-    ///   - local: Исходные локальные записи по UUID.
-    ///   - changes: Проверяемые добавления и обновления.
-    /// - Returns: Объединенные записи без удаления отсутствующих в файле данных.
     private static func merge<Record: Identifiable & Equatable & Sendable>(
         _ local: [UUID: Record], changes: DataTransferChanges<Record>
     ) -> [Record] where Record.ID == UUID {

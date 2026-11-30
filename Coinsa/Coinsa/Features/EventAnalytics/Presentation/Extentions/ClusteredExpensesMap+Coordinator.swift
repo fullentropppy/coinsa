@@ -23,6 +23,7 @@ extension ClusteredExpensesMap {
         // MARK: - Инициализация
 
         /// Создает координатор карты и запрашивает начальный охват, если камера еще не сохранена.
+        /// - Parameter parent: Текущее SwiftUI-представление с метками, камерой и действиями карты.
         init(_ parent: ClusteredExpensesMap) {
             self.parent = parent
             lastFitRequest = parent.fitRequest
@@ -31,6 +32,10 @@ extension ClusteredExpensesMap {
 
         // MARK: - Обновление карты
 
+        /// Синхронизирует метки по UUID и содержимому и обрабатывает новый запрос охвата карты.
+        /// - Parameters:
+        ///   - parent: Актуальные данные и действия SwiftUI-представления.
+        ///   - map: Карта для обновления меток и камеры.
         func update(_ parent: ClusteredExpensesMap, on map: MKMapView) {
             self.parent = parent
             let itemsByID = Dictionary(parent.items.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
@@ -56,6 +61,8 @@ extension ClusteredExpensesMap {
             fitIfNeeded(on: map)
         }
 
+        /// Выполняет отложенный охват меток, когда карта получила ненулевые размеры.
+        /// - Parameter map: Карта, отступы которой учитываются при выборе видимой области.
         func fitIfNeeded(on map: MKMapView) {
             guard needsFit, map.bounds.width > 0, map.bounds.height > 0,
                   let rect = ExpenseMapViewport.visibleRect(for: parent.items.map { $0.coordinate.coreLocationCoordinate }) else {
@@ -68,10 +75,18 @@ extension ClusteredExpensesMap {
 
         // MARK: - MKMapViewDelegate
 
+        /// Сохраняет камеру после изменения видимой области карты.
+        /// - Parameters:
+        ///   - mapView: Карта с новой камерой.
+        ///   - animated: Признак анимированного изменения области, переданный MapKit.
         func mapView(_ mapView: MKMapView, regionDidChangeAnimated animated: Bool) {
             parent.cameraState.camera = mapView.camera.copy() as? MKMapCamera
         }
 
+        /// Настраивает переиспользуемую метку траты или кластера; для остальных аннотаций возвращает nil.
+        /// - Parameters:
+        ///   - mapView: Карта, предоставляющая переиспользуемые представления меток.
+        ///   - annotation: Аннотация траты или группы трат.
         func mapView(_ mapView: MKMapView, viewFor annotation: any MKAnnotation) -> MKAnnotationView? {
             if let cluster = annotation as? MKClusterAnnotation {
                 guard let view = mapView.dequeueReusableAnnotationView(withIdentifier: "cluster", for: annotation) as? MKMarkerAnnotationView else {
@@ -97,6 +112,10 @@ extension ClusteredExpensesMap {
             return view
         }
 
+        /// Снимает выделение метки и передает выбор траты или группы вызывающему экрану.
+        /// - Parameters:
+        ///   - mapView: Карта, на которой выбрана метка.
+        ///   - view: Представление выбранной аннотации.
         func mapView(_ mapView: MKMapView, didSelect view: MKAnnotationView) {
             guard let annotation = view.annotation else { return }
             mapView.deselectAnnotation(annotation, animated: false)

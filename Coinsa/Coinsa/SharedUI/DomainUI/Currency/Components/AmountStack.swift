@@ -80,14 +80,14 @@ struct AmountStack: View {
 
 // MARK: - Превью
 
-#Preview {
+#Preview("Single and Dual Currency") {
     List {
         AmountStack(homeAmount: 2500, homeCurrency: .rub)
         AmountStack(homeAmount: 2500, homeCurrency: .rub, expenseAmount: 5000, expenseCurrency: .jpy)
     }
 }
 
-#Preview("Large amounts") {
+#Preview("Large Amounts") {
     VStack(spacing: 20) {
         AmountStack(
             homeAmount: 24600,

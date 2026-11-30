@@ -88,6 +88,8 @@ struct TripDetailViewModel {
 
     // MARK: - Методы
 
+    /// Проверяет наличие текущих или предстоящих локаций, доступных для обновления курсов.
+    /// - Parameter day: Гражданский день, относительно которого проверяются локации.
     func canRefreshRates(on day: PlainDate) -> Bool {
         !LocationExchangeRateUpdate.availableLocations(in: trip, on: day).isEmpty
     }

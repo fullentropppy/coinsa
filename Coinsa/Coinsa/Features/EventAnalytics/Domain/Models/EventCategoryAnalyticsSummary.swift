@@ -18,6 +18,8 @@ struct EventCategoryAnalyticsSummary {
     
     // MARK: - Публичные методы
 
+    /// Проверяет совпадение категории и ведущей подкатегории двух сводок.
+    /// - Parameter summary: Сводка с категорией и ведущей подкатегорией для сравнения.
     func hasSameTarget(as summary: EventCategoryAnalyticsSummary) -> Bool {
         category == summary.category && subcategory == summary.subcategory
     }

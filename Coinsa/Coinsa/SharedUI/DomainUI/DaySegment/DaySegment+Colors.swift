@@ -11,6 +11,7 @@ extension DaySegment {
     // MARK: - Методы
 
     /// Градиент одного оттенка с настройкой насыщенности и яркости.
+    /// - Parameter colorScheme: Цветовая схема интерфейса для выбора насыщенности и яркости градиента.
     func gradient(for colorScheme: ColorScheme) -> Gradient {
         let palette: (hue: Double, saturation: Double, brightness: Double)
         let isDark = colorScheme == .dark

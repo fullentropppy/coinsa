@@ -166,6 +166,7 @@ struct LocationEditorContainerView: View {
         isNameFocused = false
     }
 
+    /// Сохраняет проверенный черновик после закрытия клавиатуры; при запрете смены валюты восстанавливает ее, оставляя остальные правки.
     private func handleSave() {
         guard !isSaving else { return }
         isSaving = true

@@ -63,6 +63,11 @@ final class CurrencyConverterViewModel {
 
     // MARK: - Восстановление состояния
 
+    /// Восстанавливает валютную пару и положительную сумму из сохраненного состояния.
+    /// - Parameters:
+    ///   - amount: Сохраненная сумма в исходной валюте; неположительное значение не применяется.
+    ///   - base: Исходная валюта суммы.
+    ///   - quote: Валюта результата.
     func restorePersistedState(amount: Double, base: Currency, quote: Currency) {
         converter.setCurrencies(base: base, quote: quote)
         if amount > 0 {
@@ -72,6 +77,8 @@ final class CurrencyConverterViewModel {
     
     // MARK: - Суммы
 
+    /// Возвращает введенную или пересчитанную сумму для выбранной стороны пары.
+    /// - Parameter side: Сторона пары: исходная сумма или результат конвертации.
     func amount(for side: CurrencyPairSide) -> Double {
         switch side {
         case .base:
@@ -81,6 +88,8 @@ final class CurrencyConverterViewModel {
         }
     }
 
+    /// Возвращает текст ввода или отформатированный положительный результат конвертации.
+    /// - Parameter side: Сторона пары, для которой требуется текст суммы.
     func displayText(for side: CurrencyPairSide) -> String {
         switch side {
         case .base:
@@ -94,14 +103,19 @@ final class CurrencyConverterViewModel {
 
     // MARK: - Валюты
 
+    /// Меняет исходную валюту конвертера.
+    /// - Parameter currency: Новая исходная валюта.
     func updateBaseCurrency(_ currency: Currency) {
         converter.updateBaseCurrency(currency)
     }
 
+    /// Меняет валюту результата конвертации.
+    /// - Parameter currency: Новая валюта результата.
     func updateQuoteCurrency(_ currency: Currency) {
         converter.updateQuoteCurrency(currency)
     }
 
+    /// Меняет валюты местами, обращает положительный курс и подставляет прежний результат в сумму ввода.
     func swapCurrencies() {
         let oldBase = baseCurrency
         let oldQuote = quoteCurrency
@@ -119,6 +133,7 @@ final class CurrencyConverterViewModel {
 
     // MARK: - Курс обмена
 
+    /// Однократно запрашивает начальный курс для разных валют.
     func loadInitialRateIfNeeded() {
         guard !hasLoadedInitialRate else { return }
         hasLoadedInitialRate = true
@@ -126,6 +141,7 @@ final class CurrencyConverterViewModel {
         requestRateRefresh()
     }
 
+    /// Запрашивает обновление курса текущей валютной пары.
     func requestRateRefresh() {
         converter.requestRateRefresh()
     }

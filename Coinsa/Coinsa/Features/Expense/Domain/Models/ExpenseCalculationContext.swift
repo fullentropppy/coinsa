@@ -81,9 +81,6 @@ nonisolated struct ExpenseCalculationContext {
     
     // MARK: - Приватные методы
     
-    /// Возвращает курс указанного валютного контекста к домашней валюте.
-    ///   - quoteCurrency: Валютный контекст.
-    ///   - exchangeRateMode: Режим расчета курса.
     private func rateToBase(
         for quoteCurrency: CurrencyContext,
         using exchangeRateMode: ExchangeRateMode

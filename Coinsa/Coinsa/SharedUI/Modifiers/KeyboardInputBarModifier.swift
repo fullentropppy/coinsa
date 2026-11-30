@@ -39,6 +39,8 @@ struct KeyboardInputBarModifier: ViewModifier {
 
     // MARK: - Тело View
 
+    /// Показывает общую панель очистки активного поля и завершения ввода с учетом положения плавающих кнопок.
+    /// - Parameter content: Содержимое экрана с активным полем ввода.
     func body(content: Content) -> some View {
         content
             .safeAreaInset(

@@ -50,6 +50,10 @@ final class TripExchangeRateRefreshViewModel {
 
     // MARK: - Методы
 
+    /// Загружает курсы по валютам и сохраняет успешные результаты вместе после проверки снимков; сообщает о частичных ошибках.
+    /// - Parameters:
+    ///   - trip: Поездка с текущими и предстоящими локациями для обновления.
+    ///   - repository: Репозиторий для проверки исходных данных и сохранения курсов.
     func refresh(in trip: Trip, using repository: LocationRepository) async {
         guard !isRefreshing, !Task.isCancelled else { return }
         isRefreshing = true

@@ -76,6 +76,13 @@ struct ExchangeRateInputField: View {
 
 extension ExchangeRateInputField {
     /// Стандартное поле для ввода курса с моноширинными цифрами.
+    /// - Parameters:
+    ///   - value: Привязка к редактируемому курсу.
+    ///   - currency: Валюта, в которой выражен курс.
+    ///   - isLoading: Показывать загрузку курса.
+    ///   - focusedField: Общая привязка фокуса числовых полей формы.
+    ///   - focusID: Идентификатор фокуса этого поля.
+    ///   - onRefresh: Действие обновления курса по нажатию кнопки.
     static func standard(
         _ value: Binding<Double>,
         currency: Currency,

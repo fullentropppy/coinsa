@@ -148,9 +148,6 @@ extension Location {
 
     // MARK: - Приватные методы
     
-    /// Проверяет, можно ли суммировать расходы локации в выбранном валютном контексте.
-    /// - Parameter currency: Валютный контекст суммы.
-    /// - Returns: `true` для `.home` и `.location`; `.expense` может объединять разные валюты и не поддерживается.
     private func canAggregateAmounts(in currency: CurrencyContext) -> Bool {
         currency != .expense
     }

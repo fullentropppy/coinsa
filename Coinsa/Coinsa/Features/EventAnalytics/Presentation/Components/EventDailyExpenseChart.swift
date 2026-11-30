@@ -69,6 +69,8 @@ struct EventDailyExpenseChart: View {
 
     // MARK: - Компоненты
 
+    /// Строит прокручиваемый график по сжатой шкале, сохраняя разрывы линий и подписи скрытых дней.
+    /// - Parameter timeline: Шкала точек, сегментов и свернутых промежутков без трат.
     private func dailyExpenseChart(timeline: EventExpenseChartTimeline) -> some View {
         Chart {
             EventExpenseChartContent(
@@ -139,6 +141,8 @@ struct EventDailyExpenseChart: View {
         .chartScrollTargetBehavior(.valueAligned(unit: 1))
     }
     
+    /// Создает переходы к началу, текущему дню и концу с учетом сжатой шкалы и ширины видимой области.
+    /// - Parameter timeline: Шкала графика для расчета допустимых позиций прокрутки.
     private func chartControls(timeline: EventExpenseChartTimeline) -> some View {
         HStack(alignment: .center) {
             Spacer()

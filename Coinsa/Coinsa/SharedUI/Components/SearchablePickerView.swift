@@ -105,7 +105,7 @@ struct SearchablePickerView<SelectionValue: Hashable, Content: View>: View {
 
 // MARK: - Превью
 
-#Preview("With Prioritized") {
+#Preview("Prioritized Currencies") {
     @Previewable @State var selection = Currency.rub
 
     NavigationStack {
@@ -120,7 +120,7 @@ struct SearchablePickerView<SelectionValue: Hashable, Content: View>: View {
     }
 }
 
-#Preview("All") {
+#Preview("All Currencies") {
     @Previewable @State var selection = Currency.usd
 
     NavigationStack {

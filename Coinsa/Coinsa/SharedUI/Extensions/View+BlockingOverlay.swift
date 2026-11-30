@@ -54,6 +54,8 @@ private struct BlockingOverlayHostModifier: ViewModifier {
         static let transitionScale: CGFloat = 0.96
     }
 
+    /// Размещает переданное окно ожидания над корневым содержимым и перехватывает касания только во время его показа.
+    /// - Parameter content: Корневое содержимое приложения под блокирующим слоем.
     func body(content: Content) -> some View {
         content.overlayPreferenceValue(BlockingOverlayPreferenceKey.self) { overlay in
             ZStack {

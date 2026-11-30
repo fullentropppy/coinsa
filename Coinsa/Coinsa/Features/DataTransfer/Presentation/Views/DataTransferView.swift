@@ -108,7 +108,7 @@ struct DataTransferView: View {
 
 // MARK: - Превью
 
-#Preview("Without data") {
+#Preview("Without Data") {
     @Previewable @State var preview = PreviewEnvironment()
 
     NavigationStack {
@@ -118,7 +118,7 @@ struct DataTransferView: View {
     .environment(preview.settingsStore)
 }
 
-#Preview("With data") {
+#Preview("With Data") {
     @Previewable @State var preview = PreviewEnvironment(
         trips: PreviewBuilder.builder().withScenario(.all).buildData()
     )

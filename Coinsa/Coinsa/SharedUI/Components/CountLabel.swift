@@ -74,7 +74,7 @@ extension CountLabel {
 
 // MARK: - Превью
 
-#Preview {
+#Preview("Styles") {
     let count = 14
     
     VStack(spacing: 40) {
@@ -89,7 +89,7 @@ extension CountLabel {
     }
 }
 
-#Preview{
+#Preview("Compact Labels"){
     VStack(alignment: .leading, spacing: 20) {
         CountLabel.secondarySmall(0, icon: Expense.primaryIcon)
         CountLabel.secondarySmall(12345, icon: Expense.primaryIcon)

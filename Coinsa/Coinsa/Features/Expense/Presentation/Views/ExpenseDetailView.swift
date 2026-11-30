@@ -56,6 +56,10 @@ struct ExpenseDetailView: View {
         ExpenseDetailViewModel(expense: expense)
     }
 
+    /// Создает маску размытия карты с переходом у нижней границы содержимого формы и ограничением позиций градиента.
+    /// - Parameters:
+    ///   - contentInset: Высота области под содержимым формы.
+    ///   - height: Высота области градиента для нормализации перехода.
     private func formBackgroundGradient(contentInset: CGFloat, height: CGFloat) -> LinearGradient {
         let lastStopLocation = contentInset / max(height, 1)
 
@@ -74,6 +78,7 @@ struct ExpenseDetailView: View {
     // MARK: - Инициализация
 
     /// Создает экран подробностей переданной траты.
+    /// - Parameter expense: Трата, подробности и действия которой отображаются на экране.
     init(_ expense: Expense) {
         self.expense = expense
     }
@@ -201,6 +206,8 @@ struct ExpenseDetailView: View {
     
     // MARK: - Компоненты
     
+    /// Размещает карту под формой с отступами по геометрии содержимого; без координат показывает фон части суток.
+    /// - Parameter safeAreaBottom: Нижняя граница безопасной области в системе координат формы.
     @ViewBuilder
     private func backgroundContent(safeAreaBottom: CGFloat) -> some View {
         if isVisible, let coordinate = viewModel.coordinate {
@@ -237,6 +244,10 @@ struct ExpenseDetailView: View {
         }
     }
 
+    /// Отслеживает нижнюю границу последней секции для фона карты, округляя ее до пикселя и ограничивая видимой областью.
+    /// - Parameters:
+    ///   - isLast: Признак последней секции формы.
+    ///   - visibleFrame: Видимая область формы для ограничения отслеживаемой координаты.
     private func sectionBackground(isLast: Bool, visibleFrame: CGRect) -> some View {
         let tracksContentBottom = isLast && isVisible && viewModel.coordinate != nil
         let scale = displayScale

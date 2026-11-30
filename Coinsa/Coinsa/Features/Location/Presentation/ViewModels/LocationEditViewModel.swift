@@ -240,6 +240,10 @@ final class LocationEditViewModel {
     
     // MARK: - Операции с валютой
     
+    /// Меняет валюту локации и пересчитывает бюджет с сохранением выбранной стороны ввода.
+    /// - Parameters:
+    ///   - newCurrency: Новая валюта локации.
+    ///   - currentInput: Валюта, в которой пользователь редактирует бюджет.
     func updateLocationCurrency(_ newCurrency: Currency, currentInput: CurrencyContext) {
         guard newCurrency != locationCurrency else { return }
         budgetInputSide = currencyPairSide(for: currentInput)
@@ -273,6 +277,10 @@ final class LocationEditViewModel {
         amountManager.updateFromRateChange(for: .base, useExchangeAdjustment: false)
     }
     
+    /// Обновляет курс локации и пересчитывает бюджет при положительном значении без корректировки курса.
+    /// - Parameters:
+    ///   - newRate: Новый курс одной единицы валюты локации к домашней валюте.
+    ///   - currentInput: Валюта бюджета, сумму в которой нужно сохранить при пересчете.
     func updateRate(_ newRate: Double, currentInput: CurrencyContext) {
         currencyConverter.updateRate(newRate)
         if newRate > 0 {
@@ -283,6 +291,8 @@ final class LocationEditViewModel {
         }
     }
     
+    /// Запрашивает разрешенное обновление курса и пересчитывает бюджет после успешной загрузки.
+    /// - Parameter inputCurrency: Валюта бюджета, сумму в которой нужно сохранить при пересчете.
     func requestRateRefresh(for inputCurrency: CurrencyContext = .home) {
         guard allowsRateRequests else { return }
         budgetInputSide = currencyPairSide(for: inputCurrency)
@@ -295,6 +305,7 @@ final class LocationEditViewModel {
         }
     }
     
+    /// Однократно загружает начальный курс новой локации в другой валюте и синхронизирует исходный снимок.
     func loadInitialRateIfNeeded() {
         guard allowsRateRequests, !hasLoadedInitialRate && !isEdit && !isHomeLocation else { return }
         
@@ -319,6 +330,10 @@ final class LocationEditViewModel {
     
     // MARK: - Операции с бюджетом
     
+    /// Обновляет бюджет в выбранной валюте и пересчитывает вторую сумму без корректировки курса.
+    /// - Parameters:
+    ///   - amount: Новая сумма бюджета в валюте ввода.
+    ///   - inputCurrency: Валюта, в которой задается бюджет.
     func updateBudget(_ amount: Double, in inputCurrency: CurrencyContext) {
         budgetInputSide = currencyPairSide(for: inputCurrency)
         amountManager.updateAmount(
@@ -339,6 +354,8 @@ final class LocationEditViewModel {
     
     // MARK: - Операции с хранилищем
     
+    /// Создает или обновляет локацию, передавая репозиторию бюджет в домашней валюте.
+    /// - Parameter repository: Репозиторий для проверки и сохранения локации.
     func save(using repository: LocationRepository) throws {
         if let location {
             try repository.update(
@@ -384,6 +401,7 @@ private extension LocationEditViewModel {
         // MARK: - Инициализация
         
         /// Фиксирует текущее состояние редактора локации для сравнения изменений.
+        /// - Parameter viewModel: Черновик редактора, значения которого фиксируются для сравнения.
         init(viewModel: LocationEditViewModel) {
             self.init(
                 name: viewModel.name,
@@ -396,7 +414,15 @@ private extension LocationEditViewModel {
             )
         }
         
-        /// Создает снимок локации, удаляя крайние пробелы из названия.
+        /// Создает снимок локации с обрезанным названием и округленным бюджетом для сравнения изменений.
+        /// - Parameters:
+        ///   - name: Название до удаления крайних пробелов.
+        ///   - startDate: Дата начала в формате хранения.
+        ///   - endDate: Дата окончания в формате хранения.
+        ///   - locationCurrency: Выбранная валюта локации.
+        ///   - rateLocationToHome: Курс валюты локации к домашней валюте.
+        ///   - exchangeAdjustment: Корректировка курса для новых трат.
+        ///   - budget: Бюджет в домашней валюте до округления для сравнения.
         init(
             name: String,
             startDate: Date,

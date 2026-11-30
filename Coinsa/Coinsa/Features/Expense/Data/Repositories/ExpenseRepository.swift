@@ -263,8 +263,6 @@ struct ExpenseRepository {
         expense.comment = normalizedComment(of: expense)
     }
     
-    /// Нормализует значение курса обмена валюты траты к валюте локации.
-    /// - Parameter expense: Трата-источник данных.
     private func normalizedRateExpenseToLocation(of expense: Expense) -> Double {
         if expense.isGeneralExpense {
             expense.rateExpenseToHome.nonNegative
@@ -275,8 +273,6 @@ struct ExpenseRepository {
         }
     }
     
-    /// Очищает комментарий от лишних пробелов.
-    /// - Parameter expense: Трата-источник данных.
     private func normalizedComment(of expense: Expense) -> String? {
         if let comment = expense.comment, !comment.isBlank {
             comment.trimmed

@@ -127,6 +127,7 @@ struct TripEditorContainerView: View {
 
     // MARK: - Действия
     
+    /// Сохраняет проверенный черновик после закрытия клавиатуры; при ошибке оставляет форму открытой и восстанавливает заблокированную валюту.
     private func handleSave() {
         guard !isSaving else { return }
         isSaving = true

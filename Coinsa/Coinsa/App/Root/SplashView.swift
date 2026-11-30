@@ -65,6 +65,7 @@ struct SplashView: View {
 
     // MARK: - Приватные методы
 
+    /// Однократно выполняет вступительную анимацию и отклики; при отмене разрешает повторный запуск без вызова завершения.
     @MainActor
     private func runAnimationIfNeeded() async {
         guard !hasStartedAnimation, !Task.isCancelled else { return }

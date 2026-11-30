@@ -103,29 +103,18 @@ nonisolated enum DataTransferValidation {
 
     // MARK: - Даты и метаданные
 
-    /// Проверяет существование календарных дней и порядок границ диапазона.
-    /// - Parameters:
-    ///   - start: Начальный день в формате файла.
-    ///   - end: Конечный день в формате файла.
     private static func validateDates(start: String, end: String) throws {
         guard try DataTransferCodec.date(start) <= DataTransferCodec.date(end) else {
             throw DataTransferError.invalidValues
         }
     }
 
-    /// Проверяет представимость метаданных без требования монотонности часов устройства.
-    /// - Parameters:
-    ///   - createdAt: Исходная дата создания записи.
-    ///   - updatedAt: Исходная дата последнего изменения записи.
     private static func validateMetadata(createdAt: Date, updatedAt: Date) throws {
         guard validDate(createdAt), validDate(updatedAt) else {
             throw DataTransferError.invalidValues
         }
     }
 
-    /// Ограничивает абсолютные моменты конечными значениями в диапазоне годов 0001–9999.
-    /// - Parameter date: Проверяемый фактический момент или метаданные записи.
-    /// - Returns: Можно ли безопасно хранить и отображать значение.
     private static func validDate(_ date: Date) -> Bool {
         let seconds = date.timeIntervalSinceReferenceDate
         return seconds.isFinite && (-63_113_904_000...252_423_993_599).contains(seconds)
@@ -133,16 +122,10 @@ nonisolated enum DataTransferValidation {
 
     // MARK: - Числовые значения
 
-    /// Проверяет строго положительное конечное значение курса.
-    /// - Parameter value: Курс или вычисленный коэффициент конвертации.
-    /// - Returns: Допустимо ли значение для конвертации без нулевого делителя.
     private static func positive(_ value: Double) -> Bool {
         value.isFinite && value > 0
     }
 
-    /// Проверяет конечное неотрицательное значение без округления и исправления.
-    /// - Parameter value: Сумма, корректировка курса или точность координат.
-    /// - Returns: Соответствует ли значение допустимому диапазону.
     private static func nonNegative(_ value: Double) -> Bool {
         value.isFinite && value >= 0
     }

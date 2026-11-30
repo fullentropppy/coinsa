@@ -106,7 +106,7 @@ struct Badge: View {
 
 // MARK: - Превью
 
-#Preview {
+#Preview("Domain Badges") {
     VStack(spacing: 40) {
         VStack(spacing: 20) {
             Trip.makeBadge()
@@ -126,7 +126,7 @@ struct Badge: View {
     }
 }
 
-#Preview {
+#Preview("Styles") {
     VStack(spacing: 20) {
         Badge(style: .icon(icon: Trip.secondaryIcon, fill: Trip.accentColor))
         Badge(style: .title(title: .tripLocations, fill: Location.accentColor))

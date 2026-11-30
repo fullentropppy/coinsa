@@ -225,6 +225,7 @@ struct ExpenseEditorContainerView: View {
         isCommentFocused = false
     }
 
+    /// Проверяет и сохраняет черновик после закрытия клавиатуры; при ошибке оставляет редактор открытым и показывает причину отказа.
     private func handleSave() {
         guard !isSaving else { return }
         isSaving = true
@@ -301,6 +302,8 @@ struct ExpenseEditorContainerView: View {
         await resolveCurrentLocation(automatically: true)
     }
 
+    /// Подставляет геопозицию после отменяемого запроса, если место не изменилось за время ожидания.
+    /// - Parameter automatically: Автоподстановка обновляет исходный снимок; ручной запрос считается изменением черновика.
     private func resolveCurrentLocation(automatically: Bool = false) async {
         guard !isResolvingLocation else { return }
         isResolvingLocation = true

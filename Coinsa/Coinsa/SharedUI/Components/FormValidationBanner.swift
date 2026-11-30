@@ -48,11 +48,11 @@ struct FormValidationBanner: View {
 
 // MARK: - Превью
 
-#Preview {
+#Preview("Amount Required") {
     FormValidationBanner(message: .validationAmountRequired)
 }
 
-#Preview {
+#Preview("Large Text") {
     FormValidationBanner(message: .validationExchangeRateRequired)
         .frame(width: 240)
         .dynamicTypeSize(.xxxLarge)

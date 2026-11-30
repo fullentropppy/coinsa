@@ -11,6 +11,8 @@ import MapKit
 enum ExpenseMapViewport {
     // MARK: - Публичные методы
 
+    /// Находит кратчайший охват допустимых координат, учитывая переход через 180-й меридиан; для пустого набора возвращает nil.
+    /// - Parameter coordinates: Координаты меток; неконечные и недопустимые значения пропускаются.
     static func boundingRect(for coordinates: [CLLocationCoordinate2D]) -> MKMapRect? {
         let points = coordinates
             .filter { $0.latitude.isFinite && $0.longitude.isFinite && CLLocationCoordinate2DIsValid($0) }
@@ -43,6 +45,8 @@ enum ExpenseMapViewport {
         )
     }
 
+    /// Расширяет охват координат до минимальной области 400 метров по каждой оси; для пустого набора возвращает nil.
+    /// - Parameter coordinates: Координаты меток для определения видимой области карты.
     static func visibleRect(for coordinates: [CLLocationCoordinate2D]) -> MKMapRect? {
         guard let bounds = boundingRect(for: coordinates) else { return nil }
 

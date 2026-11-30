@@ -102,6 +102,8 @@ struct EventExpenseChartTimeline {
 
     // MARK: - Публичные методы
 
+    /// Возвращает позицию прокрутки к дате или сжатому промежутку с ограничением границами шкалы.
+    /// - Parameter date: Календарный день, который нужно приблизить к центру видимой области.
     func scrollPosition(for date: PlainDate) -> Double {
         let position: Int
         if let gap = gaps.first(where: { $0.dates.contains(date) }) {

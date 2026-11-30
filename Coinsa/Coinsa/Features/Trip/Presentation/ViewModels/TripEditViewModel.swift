@@ -136,6 +136,8 @@ final class TripEditViewModel {
     
     // MARK: - Операции с хранилищем
 
+    /// Сохраняет поездку и бюджет общих трат, передавая исходную домашнюю валюту для проверки при обновлении.
+    /// - Parameter repository: Репозиторий для проверки и сохранения поездки.
     func save(using repository: TripRepository) throws {
         if let trip {
             try repository.update(

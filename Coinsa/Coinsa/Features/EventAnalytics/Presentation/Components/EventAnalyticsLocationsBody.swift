@@ -46,6 +46,10 @@ struct EventAnalyticsLocationsBody: View {
 
     // MARK: - Секции
 
+    /// Строит диаграмму положительных сумм с устойчивыми цветами независимо от порядка отображения локаций.
+    /// - Parameters:
+    ///   - slices: Суммы локаций для отображения на диаграмме.
+    ///   - colorOrder: Базовый порядок локаций для назначения постоянных цветов.
     private func locationsChartSection(slices: [EventLocationAnalyticsSlice], colorOrder: [EventLocationAnalyticsSlice]) -> some View {
         Section {
             Chart(slices.filter { $0.homeAmount > 0 }) { slice in
@@ -67,6 +71,10 @@ struct EventAnalyticsLocationsBody: View {
         .listRowBackground(Color.clear)
     }
 
+    /// Создает переходы к аналитике локаций с захватом только модели назначения в построителе экрана.
+    /// - Parameters:
+    ///   - slices: Локации в порядке отображения списка.
+    ///   - colorOrder: Базовый порядок локаций для согласования цветов с диаграммой.
     private func locationsListSection(slices: [EventLocationAnalyticsSlice], colorOrder: [EventLocationAnalyticsSlice]) -> some View {
         Section {
             ForEach(slices) { slice in
@@ -87,6 +95,11 @@ struct EventAnalyticsLocationsBody: View {
 
     // MARK: - Компоненты
 
+    /// Показывает сумму и количество трат локации, добавляя долю и устойчивый цвет при сравнении нескольких локаций.
+    /// - Parameters:
+    ///   - slice: Данные отображаемой локации.
+    ///   - slices: Локации, относительно которых рассчитывается доля.
+    ///   - colorOrder: Базовый порядок локаций для назначения цвета.
     private func locationRow(for slice: EventLocationAnalyticsSlice, slices: [EventLocationAnalyticsSlice], colorOrder: [EventLocationAnalyticsSlice]) -> some View {
         HStack {
             VStack(alignment: .leading, spacing: ViewLayout.Row.contentSpacing) {
@@ -143,7 +156,7 @@ struct EventAnalyticsLocationsBody: View {
     .environment(preview.settingsStore)
 }
 
-#Preview("Without locations") {
+#Preview("Without Locations") {
     @Previewable @State var preview = TripPreviewData(includeExpenses: true)
 
     NavigationStack {

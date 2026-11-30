@@ -30,10 +30,18 @@ final class TodayViewModel {
 
     // MARK: - Выбор локации
 
+    /// Выбирает предпочтительную локацию по UUID или первую доступную.
+    /// - Parameters:
+    ///   - locations: Доступные локации в порядке выбора по умолчанию.
+    ///   - preferredID: Идентификатор ранее выбранной локации или nil.
     func selectedLocation(in locations: [Location], preferredID: UUID?) -> Location? {
         locations.first(where: { $0.id == preferredID }) ?? locations.first
     }
 
+    /// Возвращает название единственной выбранной локации или общий заголовок экрана «Сегодня».
+    /// - Parameters:
+    ///   - location: Выбранная локация, если она доступна.
+    ///   - locationsCount: Количество доступных локаций.
     func navigationTitle(for location: Location?, locationsCount: Int) -> String {
         if let location, locationsCount == 1 {
             location.name
@@ -44,6 +52,10 @@ final class TodayViewModel {
 
     // MARK: - Курс обмена
 
+    /// Возвращает справочный загруженный курс для текущего ключа или сохраненный курс локации.
+    /// - Parameters:
+    ///   - location: Локация с сохраненным курсом.
+    ///   - key: Контекст локации, валютной пары и дня для выбора загруженного курса.
     func rateLocationToHome(for location: Location, key: TodayRateRefreshKey) -> Double {
         if let loadedRate, loadedRate.key == key {
             loadedRate.value
@@ -52,6 +64,8 @@ final class TodayViewModel {
         }
     }
 
+    /// Загружает справочный курс, отбрасывая отмененные и устаревшие ответы без изменения сохраненных данных.
+    /// - Parameter key: Контекст запроса; nil или одинаковые валюты очищают загруженный курс без запроса сети.
     func refreshRate(for key: TodayRateRefreshKey?) async {
         guard !Task.isCancelled else { return }
 

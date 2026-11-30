@@ -256,8 +256,6 @@ struct LocationRepository {
 
     // MARK: - Нормализация
     
-    /// Нормализует значения локации.
-    /// - Parameter location: Локация для нормализации значений.
     private func normalizeLocationData(_ location: Location) {
         location.name = location.name.trimmed
         location.storedStartDate = location.storedStartDate.storedPlainDate(using: .utc)

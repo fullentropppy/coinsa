@@ -148,7 +148,7 @@ struct ExpenseDestinationView: View {
 
 // MARK: - Превью
 
-#Preview("Editing") {
+#Preview("Copying in Balkans") {
     @Previewable @State var preview = ExpenseFormPreviewData(isEditing: true)
 
     if let expense = preview.viewModel?.expense {
@@ -158,7 +158,7 @@ struct ExpenseDestinationView: View {
     }
 }
 
-#Preview("Creating") {
+#Preview("Copying in Asia") {
     @Previewable @State var preview = TripPreviewData(.asia, includeLocations: true, includeExpenses: true)
 
     if let expense = preview.trip.locations?.first?.expenses?.first {

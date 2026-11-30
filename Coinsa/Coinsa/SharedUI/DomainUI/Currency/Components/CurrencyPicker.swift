@@ -119,7 +119,7 @@ struct CurrencyPicker<CurrentValueLabel: View>: View {
 
 // MARK: - Превью
 
-#Preview("Editing") {
+#Preview("Prioritized Currencies") {
     @Previewable @State var selection = Currency.rub
 
     NavigationStack {
@@ -135,7 +135,7 @@ struct CurrencyPicker<CurrentValueLabel: View>: View {
     }
 }
 
-#Preview {
+#Preview("All Currencies") {
     @Previewable @State var selection = Currency.usd
 
     NavigationStack {

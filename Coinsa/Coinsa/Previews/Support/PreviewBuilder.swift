@@ -31,18 +31,21 @@ extension PreviewBuilder {
         // MARK: - Установка параметров построителя
 
         /// Устанавливает сценарий генерации.
+        /// - Parameter value: Сценарий, определяющий набор синтетических поездок.
         func withScenario(_ value: PreviewScenario) -> Builder {
             scenario = value
             return self
         }
 
         /// Включает/выключает генерацию локаций.
+        /// - Parameter value: Добавлять ли локации к сгенерированным поездкам.
         func withLocations(_ value: Bool) -> Builder {
             options.includeLocations = value
             return self
         }
 
         /// Включает/выключает генерацию расходов.
+        /// - Parameter value: Добавлять ли траты локаций и общие траты поездок.
         func withExpenses(_ value: Bool) -> Builder {
             options.includeExpenses = value
             return self
@@ -63,6 +66,9 @@ extension PreviewBuilder {
         }
 
         /// Извлекает поездку из сгенерированных данных.
+        /// - Parameters:
+        ///   - data: Массив сгенерированных поездок.
+        ///   - index: Индекс существующей поездки в переданном массиве.
         func getTrip(from data: [Trip], at index: Int = 0) -> Trip {
             data[index]
         }
