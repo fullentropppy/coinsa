@@ -27,12 +27,29 @@ final class ExpenseEditViewModel: Identifiable {
     
     // MARK: - Внутреннее состояние
     
-    private var initialSnapshot: Snapshot
+    private var initialSnapshot: ExpenseEditorSnapshot
     private var hasLoadedInitialRates = false
     private var amountInputSide: CurrencyPairSide = .quote
     private var copiedDateMetadata: ExpenseCopyDateMetadata?
     private var moveContext: ExpenseMoveContext?
     private(set) var needsDestinationLocationRate = false
+
+    private var snapshot: ExpenseEditorSnapshot {
+        ExpenseEditorSnapshot(
+            date: date,
+            homeAmount: homeAmount,
+            expenseCurrency: expenseCurrency,
+            rateExpenseToHome: storedRateExpenseToHome,
+            rateExpenseToLocation: storedRateExpenseToLocation,
+            paymentMethod: paymentMethod,
+            exchangeAdjustment: exchangeAdjustment,
+            category: category,
+            subcategory: subcategory,
+            coordinate: coordinate,
+            comment: comment,
+            isExcludedFromDailySpending: isExcludedFromDailySpending
+        )
+    }
 
     private var calculationContext: ExpenseCalculationContext {
         ExpenseCalculationContext(
@@ -89,7 +106,7 @@ final class ExpenseEditViewModel: Identifiable {
     }
     
     var hasChanges: Bool {
-        Snapshot(viewModel: self) != initialSnapshot
+        snapshot != initialSnapshot
     }
     
     var canSave: Bool {
@@ -226,7 +243,7 @@ final class ExpenseEditViewModel: Identifiable {
     }
     
     // MARK: - Инициализация
-    
+
     /// Создает ViewModel для новой траты.
     /// - Parameters:
     ///   - location: Локация траты.
@@ -241,29 +258,15 @@ final class ExpenseEditViewModel: Identifiable {
         preselectedPaymentMethod: PaymentMethod? = nil,
         exchangeRateProvider: ExchangeRateProvider? = nil
     ) {
-        let date = CivilDateTime.now.storedDate
-        let category = preselectedSubcategory?.category ?? preselectedCategory ?? .defaultValue
-        
-        self.init(
-            location: location,
-            expense: nil,
-            date: date,
-            homeAmount: 0,
-            expenseAmount: 0,
-            expenseCurrency: location.locationCurrency,
-            rateExpenseToHome: location.rateLocationToHome,
-            rateExpenseToLocation: 1,
-            paymentMethod: preselectedPaymentMethod ?? .card,
-            exchangeAdjustment: location.exchangeAdjustment,
-            category: category,
-            subcategory: preselectedSubcategory ?? .defaultValue(with: category),
-            coordinate: nil,
-            comment: "",
-            isExcludedFromDailySpending: false,
-            exchangeRateProvider: exchangeRateProvider
+        let draft = ExpenseEditorDraft(
+            forCreateWith: location,
+            preselectedCategory: preselectedCategory,
+            preselectedSubcategory: preselectedSubcategory,
+            preselectedPaymentMethod: preselectedPaymentMethod
         )
+        self.init(draft: draft, exchangeRateProvider: exchangeRateProvider)
     }
-    
+
     /// Создает черновик общей траты в домашней валюте поездки.
     /// - Parameters:
     ///   - trip: Поездка общей траты.
@@ -276,17 +279,12 @@ final class ExpenseEditViewModel: Identifiable {
         exchangeAdjustment: Double = 0,
         exchangeRateProvider: ExchangeRateProvider? = nil
     ) {
-        self.init(
-            location: nil, trip: trip, expense: nil,
-            date: CivilDateTime.now.storedDate,
-            homeAmount: 0, expenseAmount: 0, expenseCurrency: trip.homeCurrency,
-            rateExpenseToHome: 1, rateExpenseToLocation: 1,
-            paymentMethod: preselectedPaymentMethod ?? .card,
-            exchangeAdjustment: exchangeAdjustment,
-            category: .defaultValue, subcategory: .defaultValue(with: .defaultValue),
-            coordinate: nil, comment: "", isExcludedFromDailySpending: false,
-            exchangeRateProvider: exchangeRateProvider
+        let draft = ExpenseEditorDraft(
+            forCreateWith: trip,
+            preselectedPaymentMethod: preselectedPaymentMethod,
+            exchangeAdjustment: exchangeAdjustment
         )
+        self.init(draft: draft, exchangeRateProvider: exchangeRateProvider)
     }
 
     /// Создает черновик существующей траты; возвращает nil, если единственный владелец недоступен.
@@ -297,29 +295,10 @@ final class ExpenseEditViewModel: Identifiable {
         forEdit expense: Expense,
         exchangeRateProvider: ExchangeRateProvider? = nil
     ) {
-        guard expense.owningTrip != nil else { return nil }
-
-        self.init(
-            location: expense.location,
-            trip: expense.trip,
-            expense: expense,
-            date: expense.civilDateTime.storedDate,
-            homeAmount: expense.homeAmount,
-            expenseAmount: expense.amount(in: .expense),
-            expenseCurrency: expense.expenseCurrency,
-            rateExpenseToHome: expense.rateExpenseToHome,
-            rateExpenseToLocation: expense.rateExpenseToLocation,
-            paymentMethod: expense.paymentMethod,
-            exchangeAdjustment: expense.exchangeAdjustment,
-            category: expense.category,
-            subcategory: expense.subcategory,
-            coordinate: expense.coordinate,
-            comment: expense.comment ?? "",
-            isExcludedFromDailySpending: expense.isExcludedFromDailySpending,
-            exchangeRateProvider: exchangeRateProvider
-        )
+        guard let draft = ExpenseEditorDraft(forEdit: expense) else { return nil }
+        self.init(draft: draft, exchangeRateProvider: exchangeRateProvider)
     }
-    
+
     /// Создает новую трату из исходной в пределах одной поездки, сохраняя известные курсы.
     /// - Parameters:
     ///   - source: Копируемая трата.
@@ -330,40 +309,8 @@ final class ExpenseEditViewModel: Identifiable {
         to location: Location,
         exchangeRateProvider: ExchangeRateProvider? = nil
     ) {
-        guard let trip = source.owningTrip, !location.isDeleted, location.trip === trip else { return nil }
-
-        let hasSameLocationCurrency = source.locationCurrency == location.locationCurrency
-        let locationRate: Double
-        if hasSameLocationCurrency {
-            locationRate = source.rateExpenseToLocation
-        } else if location.locationCurrency == source.homeCurrency {
-            locationRate = source.rateExpenseToHome
-        } else if location.locationCurrency == source.expenseCurrency {
-            locationRate = 1
-        } else {
-            locationRate = 0
-        }
-
-        self.init(
-            location: location,
-            expense: nil,
-            date: source.civilDateTime.storedDate,
-            homeAmount: source.homeAmount,
-            expenseAmount: source.amount(in: .expense),
-            expenseCurrency: source.expenseCurrency,
-            rateExpenseToHome: source.rateExpenseToHome,
-            rateExpenseToLocation: locationRate,
-            paymentMethod: source.paymentMethod,
-            exchangeAdjustment: source.exchangeAdjustment,
-            category: source.category,
-            subcategory: source.subcategory,
-            coordinate: source.coordinate,
-            comment: source.comment ?? "",
-            isExcludedFromDailySpending: source.isExcludedFromDailySpending,
-            exchangeRateProvider: exchangeRateProvider
-        )
-        copiedDateMetadata = ExpenseCopyDateMetadata(source)
-        needsDestinationLocationRate = !hasSameLocationCurrency && locationRate == 0
+        guard let draft = ExpenseEditorDraft(copying: source, to: location) else { return nil }
+        self.init(draft: draft, exchangeRateProvider: exchangeRateProvider)
     }
 
     /// Копирует трату в общие траты той же поездки с сохранением курса и метаданных даты.
@@ -376,20 +323,8 @@ final class ExpenseEditViewModel: Identifiable {
         to trip: Trip,
         exchangeRateProvider: ExchangeRateProvider? = nil
     ) {
-        guard source.owningTrip === trip, !trip.isDeleted else { return nil }
-        self.init(
-            location: nil, trip: trip, expense: nil,
-            date: source.civilDateTime.storedDate,
-            homeAmount: source.homeAmount, expenseAmount: source.amount(in: .expense),
-            expenseCurrency: source.expenseCurrency,
-            rateExpenseToHome: source.rateExpenseToHome, rateExpenseToLocation: source.rateExpenseToHome,
-            paymentMethod: source.paymentMethod, exchangeAdjustment: source.exchangeAdjustment,
-            category: source.category, subcategory: source.subcategory,
-            coordinate: source.coordinate, comment: source.comment ?? "",
-            isExcludedFromDailySpending: false,
-            exchangeRateProvider: exchangeRateProvider
-        )
-        copiedDateMetadata = ExpenseCopyDateMetadata(source)
+        guard let draft = ExpenseEditorDraft(copying: source, to: trip) else { return nil }
+        self.init(draft: draft, exchangeRateProvider: exchangeRateProvider)
     }
 
     /// Создает черновик переноса в локацию, сохраняя исходную запись до подтверждения.
@@ -402,8 +337,8 @@ final class ExpenseEditViewModel: Identifiable {
         to location: Location,
         exchangeRateProvider: ExchangeRateProvider? = nil
     ) {
-        self.init(copying: source, to: location, exchangeRateProvider: exchangeRateProvider)
-        moveContext = ExpenseMoveContext(source, to: location)
+        guard let draft = ExpenseEditorDraft(moving: source, to: location) else { return nil }
+        self.init(draft: draft, exchangeRateProvider: exchangeRateProvider)
     }
 
     /// Создает черновик переноса в общие траты без изменения исходной записи.
@@ -416,103 +351,73 @@ final class ExpenseEditViewModel: Identifiable {
         to trip: Trip,
         exchangeRateProvider: ExchangeRateProvider? = nil
     ) {
-        self.init(copying: source, to: trip, exchangeRateProvider: exchangeRateProvider)
-        moveContext = ExpenseMoveContext(source, trip: trip)
+        guard let draft = ExpenseEditorDraft(moving: source, to: trip) else { return nil }
+        self.init(draft: draft, exchangeRateProvider: exchangeRateProvider)
     }
 
-    /// Создает черновик траты, конвертеры валют и исходный снимок для определения изменений.
+    /// Создает состояние редактора, конвертеры и исходный снимок из подготовленных значений.
     /// - Parameters:
-    ///   - location: Родительская локация или nil для общей траты.
-    ///   - trip: Поездка общей траты или nil для траты локации.
-    ///   - expense: Исходная трата или nil при создании.
-    ///   - date: Гражданские дата и время в формате хранения.
-    ///   - homeAmount: Начальная сумма в домашней валюте.
-    ///   - expenseAmount: Начальная сумма в валюте траты.
-    ///   - expenseCurrency: Валюта траты.
-    ///   - rateExpenseToHome: Начальный курс к домашней валюте.
-    ///   - rateExpenseToLocation: Начальный курс к валюте локации.
-    ///   - paymentMethod: Способ оплаты.
-    ///   - exchangeAdjustment: Начальная корректировка курса.
-    ///   - category: Категория траты.
-    ///   - subcategory: Подкатегория траты.
-    ///   - coordinate: Место траты.
-    ///   - comment: Начальный комментарий.
-    ///   - isExcludedFromDailySpending: Начальное исключение из дневных трат.
-    ///   - exchangeRateProvider: Общий провайдер курсов для обоих конвертеров или nil для Hexarate.
-    private init(
-        location: Location?,
-        trip: Trip? = nil,
-        expense: Expense?,
-        date: Date,
-        homeAmount: Double,
-        expenseAmount: Double,
-        expenseCurrency: Currency,
-        rateExpenseToHome: Double,
-        rateExpenseToLocation: Double,
-        paymentMethod: PaymentMethod,
-        exchangeAdjustment: Double,
-        category: ExpenseCategory,
-        subcategory: ExpenseSubcategory,
-        coordinate: Coordinate?,
-        comment: String,
-        isExcludedFromDailySpending: Bool,
-        exchangeRateProvider: ExchangeRateProvider?
-    ) {
-        self.location = location
-        self.trip = trip
-        self.expense = expense
-        self.date = date
-        self.paymentMethod = paymentMethod
-        self.exchangeAdjustment = exchangeAdjustment
-        self.category = category
-        self.subcategory = subcategory
-        self.coordinate = coordinate
-        self.comment = comment
-        self.isExcludedFromDailySpending = isExcludedFromDailySpending
+    ///   - draft: Подготовленные значения и метаданные режима редактора.
+    ///   - exchangeRateProvider: Общий провайдер обоих конвертеров; при nil используется Hexarate.
+    private init(draft: ExpenseEditorDraft, exchangeRateProvider: ExchangeRateProvider?) {
+        self.location = draft.location
+        self.trip = draft.trip
+        self.expense = draft.expense
+        self.date = draft.date
+        self.paymentMethod = draft.paymentMethod
+        self.exchangeAdjustment = draft.exchangeAdjustment
+        self.category = draft.category
+        self.subcategory = draft.subcategory
+        self.coordinate = draft.coordinate
+        self.comment = draft.comment
+        self.isExcludedFromDailySpending = draft.isExcludedFromDailySpending
+        copiedDateMetadata = draft.copiedDateMetadata
+        moveContext = draft.moveContext
+        needsDestinationLocationRate = draft.needsDestinationLocationRate
         
         let provider = exchangeRateProvider ?? ExchangeRateProvider(service: HexarateService())
-        let homeCurrency = location?.homeCurrency ?? trip?.homeCurrency ?? .defaultValue
+        let homeCurrency = draft.location?.homeCurrency ?? draft.trip?.homeCurrency ?? .defaultValue
         initialHomeCurrency = homeCurrency
-        let locationCurrency = location?.locationCurrency ?? homeCurrency
-        let normalizedRateExpenseToHome = expenseCurrency == homeCurrency ? 1 : rateExpenseToHome
-        let normalizedRateExpenseToLocation = location == nil ? normalizedRateExpenseToHome
-            : (expenseCurrency == locationCurrency ? 1 : rateExpenseToLocation)
+        let locationCurrency = draft.location?.locationCurrency ?? homeCurrency
+        let normalizedRateExpenseToHome = draft.expenseCurrency == homeCurrency ? 1 : draft.rateExpenseToHome
+        let normalizedRateExpenseToLocation = draft.location == nil ? normalizedRateExpenseToHome
+            : (draft.expenseCurrency == locationCurrency ? 1 : draft.rateExpenseToLocation)
         
         self.homeCurrencyConverter = CurrencyConverter(
             exchangeRateProvider: provider,
             baseCurrency: homeCurrency,
-            quoteCurrency: expenseCurrency,
+            quoteCurrency: draft.expenseCurrency,
             rateQuoteToBase: normalizedRateExpenseToHome,
-            exchangeAdjustment: exchangeAdjustment
+            exchangeAdjustment: draft.exchangeAdjustment
         )
         
         self.locationCurrencyConverter = CurrencyConverter(
             exchangeRateProvider: provider,
             baseCurrency: locationCurrency,
-            quoteCurrency: expenseCurrency,
+            quoteCurrency: draft.expenseCurrency,
             rateQuoteToBase: normalizedRateExpenseToLocation,
             exchangeAdjustment: 0
         )
         
         self.amountManager = AmountManager(
             converter: homeCurrencyConverter,
-            baseAmount: homeAmount,
-            quoteAmount: expenseAmount
+            baseAmount: draft.homeAmount,
+            quoteAmount: draft.expenseAmount
         )
         
-        initialSnapshot = Snapshot(
-            date: date,
-            homeAmount: homeAmount,
-            expenseCurrency: expenseCurrency,
+        initialSnapshot = ExpenseEditorSnapshot(
+            date: draft.date,
+            homeAmount: draft.homeAmount,
+            expenseCurrency: draft.expenseCurrency,
             rateExpenseToHome: normalizedRateExpenseToHome,
             rateExpenseToLocation: normalizedRateExpenseToLocation,
-            paymentMethod: paymentMethod,
-            exchangeAdjustment: exchangeAdjustment,
-            category: category,
-            subcategory: subcategory,
-            coordinate: coordinate,
-            comment: comment,
-            isExcludedFromDailySpending: isExcludedFromDailySpending
+            paymentMethod: draft.paymentMethod,
+            exchangeAdjustment: draft.exchangeAdjustment,
+            category: draft.category,
+            subcategory: draft.subcategory,
+            coordinate: draft.coordinate,
+            comment: draft.comment,
+            isExcludedFromDailySpending: draft.isExcludedFromDailySpending
         )
     }
     
@@ -649,7 +554,7 @@ final class ExpenseEditViewModel: Identifiable {
 
     /// Обновляет в исходном снимке только автоподставленные курсы и место, сохраняя базовые значения остальных полей.
     private func syncInitialSnapshotWithCurrentValues() {
-        initialSnapshot = Snapshot(
+        initialSnapshot = ExpenseEditorSnapshot(
             date: initialSnapshot.date,
             homeAmount: initialSnapshot.homeAmount,
             expenseCurrency: initialSnapshot.expenseCurrency,
@@ -777,90 +682,6 @@ final class ExpenseEditViewModel: Identifiable {
                 expectedHomeCurrency: homeCurrency,
                 copiedDateMetadata: copiedDateMetadata
             )
-        }
-    }
-}
-
-// MARK: - Внутренние типы
-
-private extension ExpenseEditViewModel {
-    struct Snapshot: Equatable {
-        // MARK: - Свойства
-        
-        let date: Date
-        let homeAmount: Double
-        let expenseCurrency: Currency
-        let rateExpenseToHome: Double
-        let rateExpenseToLocation: Double
-        let paymentMethod: PaymentMethod
-        let exchangeAdjustment: Double
-        let category: ExpenseCategory
-        let subcategory: ExpenseSubcategory
-        let coordinate: Coordinate?
-        let comment: String?
-        let isExcludedFromDailySpending: Bool
-        
-        // MARK: - Инициализация
-        
-        /// Фиксирует текущее состояние редактора, включая сохраняемые курсы обмена.
-        /// - Parameter viewModel: Черновик, поля которого участвуют в определении изменений.
-        init(viewModel: ExpenseEditViewModel) {
-            self.init(
-                date: viewModel.date,
-                homeAmount: viewModel.homeAmount,
-                expenseCurrency: viewModel.expenseCurrency,
-                rateExpenseToHome: viewModel.storedRateExpenseToHome,
-                rateExpenseToLocation: viewModel.storedRateExpenseToLocation,
-                paymentMethod: viewModel.paymentMethod,
-                exchangeAdjustment: viewModel.exchangeAdjustment,
-                category: viewModel.category,
-                subcategory: viewModel.subcategory,
-                coordinate: viewModel.coordinate,
-                comment: viewModel.comment,
-                isExcludedFromDailySpending: viewModel.isExcludedFromDailySpending
-            )
-        }
-        
-        /// Создает снимок полей траты для сравнения с исходным состоянием редактора.
-        /// - Parameters:
-        ///   - date: Гражданские дата и время траты.
-        ///   - homeAmount: Сумма в домашней валюте.
-        ///   - expenseCurrency: Валюта траты.
-        ///   - rateExpenseToHome: Сохраняемый курс к домашней валюте.
-        ///   - rateExpenseToLocation: Сохраняемый курс к валюте локации.
-        ///   - paymentMethod: Способ оплаты.
-        ///   - exchangeAdjustment: Корректировка курса.
-        ///   - category: Категория траты.
-        ///   - subcategory: Подкатегория траты.
-        ///   - coordinate: Место траты.
-        ///   - comment: Комментарий.
-        ///   - isExcludedFromDailySpending: Исключение из дневных трат.
-        init(
-            date: Date,
-            homeAmount: Double,
-            expenseCurrency: Currency,
-            rateExpenseToHome: Double,
-            rateExpenseToLocation: Double,
-            paymentMethod: PaymentMethod,
-            exchangeAdjustment: Double,
-            category: ExpenseCategory,
-            subcategory: ExpenseSubcategory,
-            coordinate: Coordinate?,
-            comment: String?,
-            isExcludedFromDailySpending: Bool
-        ) {
-            self.date = date
-            self.homeAmount = homeAmount
-            self.expenseCurrency = expenseCurrency
-            self.rateExpenseToHome = rateExpenseToHome
-            self.rateExpenseToLocation = rateExpenseToLocation
-            self.paymentMethod = paymentMethod
-            self.exchangeAdjustment = exchangeAdjustment
-            self.category = category
-            self.subcategory = subcategory
-            self.coordinate = coordinate
-            self.comment = comment
-            self.isExcludedFromDailySpending = isExcludedFromDailySpending
         }
     }
 }

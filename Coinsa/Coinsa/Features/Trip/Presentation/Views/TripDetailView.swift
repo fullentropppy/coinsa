@@ -266,7 +266,13 @@ struct TripDetailView: View {
             modeSummarySection
             switch selectedMode {
             case .locations:
-                locationsSection
+                TripLocationsContentView(
+                    groups: viewModel.groupedLocations,
+                    parentTripID: trip.id,
+                    onCreate: { isShowingLocationCreate = true },
+                    onEdit: { locationToEdit = $0 },
+                    onDelete: { requestDelete(for: [$0]) }
+                )
             case .generalExpenses:
                 TripGeneralExpensesContentView(
                     viewModel: generalExpensesViewModel,
@@ -340,50 +346,6 @@ struct TripDetailView: View {
         }
     }
 
-    private var locationsSection: some View {
-        Group {
-            if trip.hasLocations {
-                locationListContent
-            } else {
-                emptyLocationListContent
-            }
-        }
-    }
-
-    // MARK: - Компоненты
-
-    private var emptyLocationListContent: some View {
-        EmptyStateView(
-            icon: Location.primaryIcon,
-            title: .locationEmptyStateTitle,
-            description: .locationEmptyStateDescription,
-            buttonLabel: .locationAdd,
-        ) {
-            isShowingLocationCreate = true
-        }
-        .listRowBackground(Color.clear)
-    }
-    
-    private var locationListContent: some View {
-        ForEach(viewModel.groupedLocations, id: \.status) { group in
-            Section(group.status.safeLocalizedResourcePlural) {
-                ForEach(group.locations) { location in
-                    NavigationLink { [location, tripID = trip.id] in
-                        LocationDetailView(location, parentTripID: tripID)
-                    } label: {
-                        LocationRowView(location)
-                    }
-                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                        SwipeActions(
-                            onDelete: { requestDelete(for: [location]) },
-                            onEdit: { locationToEdit = location }
-                        )
-                    }
-                }
-            }
-        }
-    }
-    
     // MARK: - Тулбар
     
     @ToolbarContentBuilder
