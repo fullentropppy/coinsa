@@ -24,10 +24,22 @@ final class LocationEditViewModel {
     
     // MARK: - Внутреннее состояние
     
-    private var initialSnapshot: Snapshot
+    private var initialSnapshot: LocationEditorSnapshot
     private var hasLoadedInitialRate = false
     private var budgetInputSide: CurrencyPairSide = .base
     
+    private var snapshot: LocationEditorSnapshot {
+        LocationEditorSnapshot(
+            name: name,
+            startDate: startDate,
+            endDate: endDate,
+            locationCurrency: locationCurrency,
+            rateLocationToHome: rateLocationToHome,
+            exchangeAdjustment: exchangeAdjustment,
+            budget: budgetHomeAmount
+        )
+    }
+
     // MARK: - Состояние UI. Общее поведение и оформление
     
     var isEdit: Bool {
@@ -43,7 +55,7 @@ final class LocationEditViewModel {
     }
     
     var hasChanges: Bool {
-        Snapshot(viewModel: self) != initialSnapshot
+        snapshot != initialSnapshot
     }
     
     var canSave: Bool {
@@ -227,7 +239,7 @@ final class LocationEditViewModel {
             quoteAmount: currencyConverter.convertToQuote(fromBase: budget, useExchangeAdjustment: false)
         )
         
-        initialSnapshot = Snapshot(
+        initialSnapshot = LocationEditorSnapshot(
             name: name,
             startDate: startDate,
             endDate: endDate,
@@ -316,7 +328,7 @@ final class LocationEditViewModel {
             
             rateLocationToHome = rate
             amountManager.updateFromRateChange(for: budgetInputSide, useExchangeAdjustment: false)
-            initialSnapshot = Snapshot(
+            initialSnapshot = LocationEditorSnapshot(
                 name: initialSnapshot.name,
                 startDate: initialSnapshot.startDate,
                 endDate: initialSnapshot.endDate,
@@ -379,66 +391,6 @@ final class LocationEditViewModel {
                 budget: budgetHomeAmount,
                 trip: trip
             )
-        }
-    }
-}
-
-// MARK: - Внутренние типы
-
-private extension LocationEditViewModel {
-    /// Снимок состояния для отслеживания изменений.
-    struct Snapshot: Equatable {
-        // MARK: - Свойства
-        
-        let name: String
-        let startDate: Date
-        let endDate: Date
-        let locationCurrency: Currency
-        let rateLocationToHome: Double
-        let exchangeAdjustment: Double
-        let budget: Double
-        
-        // MARK: - Инициализация
-        
-        /// Фиксирует текущее состояние редактора локации для сравнения изменений.
-        /// - Parameter viewModel: Черновик редактора, значения которого фиксируются для сравнения.
-        init(viewModel: LocationEditViewModel) {
-            self.init(
-                name: viewModel.name,
-                startDate: viewModel.startDate,
-                endDate: viewModel.endDate,
-                locationCurrency: viewModel.locationCurrency,
-                rateLocationToHome: viewModel.rateLocationToHome,
-                exchangeAdjustment: viewModel.exchangeAdjustment,
-                budget: viewModel.budgetHomeAmount
-            )
-        }
-        
-        /// Создает снимок локации с обрезанным названием и округленным бюджетом для сравнения изменений.
-        /// - Parameters:
-        ///   - name: Название до удаления крайних пробелов.
-        ///   - startDate: Дата начала в формате хранения.
-        ///   - endDate: Дата окончания в формате хранения.
-        ///   - locationCurrency: Выбранная валюта локации.
-        ///   - rateLocationToHome: Курс валюты локации к домашней валюте.
-        ///   - exchangeAdjustment: Корректировка курса для новых трат.
-        ///   - budget: Бюджет в домашней валюте до округления для сравнения.
-        init(
-            name: String,
-            startDate: Date,
-            endDate: Date,
-            locationCurrency: Currency,
-            rateLocationToHome: Double,
-            exchangeAdjustment: Double,
-            budget: Double
-        ) {
-            self.name = name.trimmed
-            self.startDate = startDate
-            self.endDate = endDate
-            self.locationCurrency = locationCurrency
-            self.rateLocationToHome = rateLocationToHome
-            self.exchangeAdjustment = exchangeAdjustment
-            self.budget = budget.rounded()
         }
     }
 }

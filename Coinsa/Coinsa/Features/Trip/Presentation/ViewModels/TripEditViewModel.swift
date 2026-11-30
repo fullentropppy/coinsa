@@ -15,7 +15,17 @@ import SwiftData
 final class TripEditViewModel {
     // MARK: - Внутреннее состояние
 
-    private let initialSnapshot: Snapshot
+    private let initialSnapshot: TripEditorSnapshot
+
+    private var snapshot: TripEditorSnapshot {
+        TripEditorSnapshot(
+            name: name,
+            startDate: startDate,
+            endDate: endDate,
+            homeCurrency: homeCurrency,
+            generalExpensesBudget: generalExpensesBudget
+        )
+    }
     
     // MARK: - Зависимости
     
@@ -32,7 +42,7 @@ final class TripEditViewModel {
     }
 
     var hasChanges: Bool {
-        Snapshot(viewModel: self) != initialSnapshot
+        snapshot != initialSnapshot
     }
 
     var canSave: Bool {
@@ -125,7 +135,7 @@ final class TripEditViewModel {
         self.homeCurrency = homeCurrency
         self.generalExpensesBudget = generalExpensesBudget
         
-        self.initialSnapshot = Snapshot(
+        self.initialSnapshot = TripEditorSnapshot(
             name: name,
             startDate: startDate,
             endDate: endDate,
@@ -157,50 +167,6 @@ final class TripEditViewModel {
                 homeCurrency: homeCurrency,
                 generalExpensesBudget: generalExpensesBudget
             )
-        }
-    }
-}
-
-// MARK: - Внутренние типы
-
-private extension TripEditViewModel {
-    /// Снимок состояния для отслеживания изменений.
-    struct Snapshot: Equatable {
-        // MARK: - Свойства
-
-        let name: String
-        let startDate: Date
-        let endDate: Date
-        let homeCurrency: Currency
-        let generalExpensesBudget: Double
-
-        // MARK: - Инициализация
-
-        /// Фиксирует текущее состояние редактора поездки для сравнения изменений.
-        /// - Parameter viewModel: Черновик с бюджетом общих трат и остальными полями поездки.
-        init(viewModel: TripEditViewModel) {
-            self.init(
-                name: viewModel.name,
-                startDate: viewModel.startDate,
-                endDate: viewModel.endDate,
-                homeCurrency: viewModel.homeCurrency,
-                generalExpensesBudget: viewModel.generalExpensesBudget
-            )
-        }
-        
-        /// Создает снимок поездки, удаляя крайние пробелы из названия.
-        /// - Parameters:
-        ///   - name: Название поездки.
-        ///   - startDate: Начальная гражданская дата.
-        ///   - endDate: Конечная гражданская дата.
-        ///   - homeCurrency: Домашняя валюта.
-        ///   - generalExpensesBudget: Бюджет общих трат.
-        init(name: String, startDate: Date, endDate: Date, homeCurrency: Currency, generalExpensesBudget: Double) {
-            self.name = name.trimmed
-            self.startDate = startDate
-            self.endDate = endDate
-            self.homeCurrency = homeCurrency
-            self.generalExpensesBudget = generalExpensesBudget
         }
     }
 }
