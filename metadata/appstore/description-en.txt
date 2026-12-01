@@ -54,7 +54,3 @@ Trips, locations, and expenses sync through private iCloud storage between devic
 * Settings
 
 Choose light, dark, or system appearance, haptic feedback, and floating button placement. Configure automatic rate loading and location detection when creating an expense.
-
-Coinsa requires no registration and does not use advertising or tracking technologies.
-
-Requires iOS 26 or later.
