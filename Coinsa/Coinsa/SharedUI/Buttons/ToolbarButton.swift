@@ -15,13 +15,26 @@ struct ToolbarButton: View {
     
     // MARK: - Свойства
     
+    private let title: LocalizedStringResource?
     private let icon: String
     private let action: () -> Void
     private let hapticType: HapticType?
     
     // MARK: - Инициализация
     
-    private init(icon: String, action: @escaping () -> Void, hapticType: HapticType? = nil) {
+    /// Создает кнопку панели инструментов с иконкой, действием и необязательным тактильным откликом.
+    /// - Parameters:
+    ///   - title: Необязательный заголовок кнопки.
+    ///   - icon: Название системной иконки.
+    ///   - action: Действие при нажатии кнопки.
+    ///   - hapticType: Необязательный тип тактильного отклика при нажатии.
+    private init(
+        title: LocalizedStringResource? = nil,
+        icon: String,
+        action: @escaping () -> Void,
+        hapticType: HapticType? = nil
+    ) {
+        self.title = title
         self.icon = icon
         self.action = action
         self.hapticType = hapticType
@@ -36,7 +49,11 @@ struct ToolbarButton: View {
             }
             action()
         } label: {
-            Image(systemName: icon)
+            if let title {
+                Label(title, systemImage: icon)
+            } else {
+                Image(systemName: icon)
+            }
         }
     }
 }
@@ -45,39 +62,63 @@ struct ToolbarButton: View {
 
 extension ToolbarButton {
     /// Кнопка "ОК" (галочка) с тактильным откликом `.tap`.
-    static func ok(action: @escaping () -> Void) -> some View {
-        ToolbarButton(icon: "checkmark", action: action, hapticType: .tap)
+    /// - Parameters:
+    ///   - showsTitle: Показывать текст действия рядом с иконкой.
+    ///   - action: Действие при нажатии кнопки.
+    static func ok(showsTitle: Bool = false, action: @escaping () -> Void) -> some View {
+        let title: LocalizedStringResource? = showsTitle ? .ok : nil
+        return ToolbarButton(title: title, icon: AppSymbols.checkmark, action: action, hapticType: .tap)
     }
     
     /// Кнопка добавления (плюс) с тактильным откликом `.add`.
-    static func add(action: @escaping () -> Void) -> some View {
-        ToolbarButton(icon: "plus", action: action, hapticType: .add)
+    /// - Parameters:
+    ///   - showsTitle: Показывать текст действия рядом с иконкой.
+    ///   - action: Действие при нажатии кнопки.
+    static func add(showsTitle: Bool = false, action: @escaping () -> Void) -> some View {
+        let title: LocalizedStringResource? = showsTitle ? .add : nil
+        return ToolbarButton(title: title, icon: AppSymbols.plus, action: action, hapticType: .add)
     }
     
     /// Кнопка редактирования (карандаш) с тактильным откликом `.tap`.
-    static func edit(action: @escaping () -> Void) -> some View {
-        ToolbarButton(icon: "pencil", action: action, hapticType: .tap)
+    /// - Parameters:
+    ///   - showsTitle: Показывать текст действия рядом с иконкой.
+    ///   - action: Действие при нажатии кнопки.
+    static func edit(showsTitle: Bool = false, action: @escaping () -> Void) -> some View {
+        let title: LocalizedStringResource? = showsTitle ? .edit : nil
+        return ToolbarButton(title: title, icon: AppSymbols.pencil, action: action, hapticType: .tap)
     }
     
     /// Кнопка удаления (корзина) с тактильным откликом `.warning`.
-    static func delete(action: @escaping () -> Void) -> some View {
-        ToolbarButton(icon: "trash", action: action, hapticType: .warning)
+    /// - Parameters:
+    ///   - showsTitle: Показывать текст действия рядом с иконкой.
+    ///   - action: Действие при нажатии кнопки.
+    static func delete(showsTitle: Bool = false, action: @escaping () -> Void) -> some View {
+        let title: LocalizedStringResource? = showsTitle ? .delete : nil
+        return ToolbarButton(title: title, icon: AppSymbols.trash, action: action, hapticType: .warning)
     }
     
     /// Кнопка закрытия (крестик) без тактильного отклика.
-    static func close(action: @escaping () -> Void) -> some View {
-        ToolbarButton(icon: "xmark", action: action)
+    /// - Parameters:
+    ///   - showsTitle: Показывать текст действия рядом с иконкой.
+    ///   - action: Действие при нажатии кнопки.
+    static func close(showsTitle: Bool = false, action: @escaping () -> Void) -> some View {
+        let title: LocalizedStringResource? = showsTitle ? .close : nil
+        return ToolbarButton(title: title, icon: AppSymbols.xmark, action: action)
     }
         
     /// Кнопка настроек (шестеренка) без тактильного отклика.
-    static func settings(action: @escaping () -> Void) -> some View {
-        ToolbarButton(icon: "gear", action: action)
+    /// - Parameters:
+    ///   - showsTitle: Показывать текст действия рядом с иконкой.
+    ///   - action: Действие при нажатии кнопки.
+    static func settings(showsTitle: Bool = false, action: @escaping () -> Void) -> some View {
+        let title: LocalizedStringResource? = showsTitle ? .settings : nil
+        return ToolbarButton(title: title, icon: AppSymbols.gear, action: action)
     }
 }
 
 // MARK: - Превью
 
-#Preview {
+#Preview("Icons Only") {
     VStack(spacing: 20) {
         ToolbarButton.ok {}
         ToolbarButton.add {}
@@ -86,4 +127,16 @@ extension ToolbarButton {
         ToolbarButton.close {}
         ToolbarButton.settings {}
     }
+}
+
+#Preview("With Titles") {
+    VStack(alignment: .leading, spacing: 20) {
+        ToolbarButton.ok(showsTitle: true) {}
+        ToolbarButton.add(showsTitle: true) {}
+        ToolbarButton.edit(showsTitle: true) {}
+        ToolbarButton.delete(showsTitle: true) {}
+        ToolbarButton.close(showsTitle: true) {}
+        ToolbarButton.settings(showsTitle: true) {}
+    }
+    .padding()
 }

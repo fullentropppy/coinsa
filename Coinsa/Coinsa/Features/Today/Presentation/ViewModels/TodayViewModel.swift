@@ -7,174 +7,102 @@
 
 import Foundation
 
-/// ViewModel для экрана "Сегодня".
+/// ViewModel для выбора локации и загрузки справочного курса экрана «Сегодня».
 @MainActor
 @Observable
 final class TodayViewModel {
     // MARK: - Зависимости
-    
-    private let exchangeRateManager: ExchangeRateManager
-    private var selectedLocationID: UUID?
-    
-    var currentLocations: [Location]
-    
-    // MARK: - Состояние UI. Общее поведение и оформление
-    
-    var today: Date {
-        CivilDateTime.now.storedDate
+
+    private let exchangeRateProvider: ExchangeRateProvider
+
+    // MARK: - Состояние
+
+    private var loadedRate: (key: TodayRateRefreshKey, value: Double)?
+    private var activeRequestID: UUID?
+
+    // MARK: - Инициализация
+
+    /// Создает состояние выбора локации и загрузки справочного курса.
+    /// - Parameter exchangeRateProvider: Провайдер курсов; при `nil` создается провайдер с сервисом Hexarate.
+    init(exchangeRateProvider: ExchangeRateProvider? = nil) {
+        self.exchangeRateProvider = exchangeRateProvider ?? ExchangeRateProvider(service: HexarateService())
     }
-    
-    var todayRange: ClosedRange<Date> {
-        today.startOfDay(using: .utc)...today.endOfDay(using: .utc)
+
+    // MARK: - Выбор локации
+
+    /// Выбирает предпочтительную локацию по UUID или первую доступную.
+    /// - Parameters:
+    ///   - locations: Доступные локации в порядке выбора по умолчанию.
+    ///   - preferredID: Идентификатор ранее выбранной локации или nil.
+    func selectedLocation(in locations: [Location], preferredID: UUID?) -> Location? {
+        locations.first(where: { $0.id == preferredID }) ?? locations.first
     }
-    
-    var hasMultipleLocations: Bool {
-        currentLocations.count > 1
-    }
-    
-    var selectedLocation: Location? {
-        if let selectedLocationID,
-           let location = currentLocations.first(where: { $0.id == selectedLocationID }) {
-            location
-        } else {
-            currentLocations.first
-        }
-    }
-    
-    var isHomeLocation: Bool {
-        if let selectedLocation {
-            selectedLocation.baseCurrency == selectedLocation.locationCurrency
-        } else {
-            false
-        }
-    }
-    
-    var navigationTitle: String {
-        if let selectedLocation, !hasMultipleLocations {
-            selectedLocation.name
+
+    /// Возвращает название единственной выбранной локации или общий заголовок экрана «Сегодня».
+    /// - Parameters:
+    ///   - location: Выбранная локация, если она доступна.
+    ///   - locationsCount: Количество доступных локаций.
+    func navigationTitle(for location: Location?, locationsCount: Int) -> String {
+        if let location, locationsCount == 1 {
+            location.name
         } else {
             String(localized: .today)
         }
     }
-    
-    var navigationSubtitle: String {
-        DateDisplayFormatter.format(.now, showsTime: false, showsWeekday: true).capitalized
-    }
-    
-    // MARK: - Состояние UI. Курс обмена
-    
-    private var loadedRateLocationToBase: Double?
-    
-    var rateLocationToBase: Double {
-        if let loadedRateLocationToBase {
-            return loadedRateLocationToBase
-        } else if let selectedLocation {
-            return selectedLocation.rateLocationToBase
-        } else {
-            return 1
-        }
-    }
-    
-    var rateBaseToLocal: Double {
-        rateLocationToBase > 0 ? (1 / rateLocationToBase) : 0
-    }
-    
-    var rateRefreshKey: Date {
-        selectedLocation?.updatedAt ?? .now
-    }
-    
-    // MARK: - Состояние UI. Расходы за сегодня
-    
-    var hasTodayExpenses: Bool {
-        !todayExpenses.isEmpty
-    }
-    
-    var todayExpenses: [Expense] {
-        guard let selectedLocation else { return [] }
-        
-        return selectedLocation.expenses?
-            .filter { todayRange.contains($0.civilDateTime.storedDate) }
-            .sorted { $0.civilDateTime > $1.civilDateTime }
-        ?? []
-    }
-    
-    // MARK: - Инициализация
-    
-    /// Создает ViewModel для экрана "Сегодня".
-    /// - Parameters:
-    ///   - currentLocations: Доступные на сегодня локации.
-    ///   - selectedLocationID: Идентификатор выбранной локации (из настроек).
-    init(currentLocations: [Location], selectedLocationID: UUID?) {
-        let exchangeRateService = ExchangeRateProvider(service: HexarateService())
-        let exchangeRateManager = ExchangeRateManager(provider: exchangeRateService)
-        
-        self.exchangeRateManager = exchangeRateManager
-        self.currentLocations = currentLocations
-        self.selectedLocationID = selectedLocationID
-        self.loadedRateLocationToBase = nil
-    }
-    
+
     // MARK: - Курс обмена
-    
-    func loadInitialRateIfNeeded() {
-        guard let selectedLocation else { return }
-        
-        loadedRateLocationToBase = nil
-        
-        guard !isHomeLocation else { return }
-        
-        exchangeRateManager.requestRefresh(
-            from: selectedLocation.locationCurrency,
-            to: selectedLocation.baseCurrency
-        ) { [weak self] rate in
-            self?.loadedRateLocationToBase = rate
-        }
-    }
-    
-    // MARK: - Вспомогательные методы
-    
-    func updateContext(currentLocations: [Location], selectedLocationID: UUID?) {
-        self.currentLocations = currentLocations
-        self.selectedLocationID = selectedLocationID
-    }
-    
-    func validSelectedLocationID(from selectedLocationID: UUID?) -> UUID? {
-        guard !currentLocations.isEmpty else { return nil }
-        
-        if let selectedLocationID,
-           currentLocations.contains(where: { $0.id == selectedLocationID }) {
-            return selectedLocationID
-        }
-        
-        return currentLocations.first?.id
-    }
-    
-    func eventSummaryData(for location: Location) -> EventSummaryData {
-        var budgetBaseAmount = location.calculateBudgetAmountForToday()
-        var expensesAmountBase = location.calculateExpensesAmount(withinDateRange: todayRange)
-        
-        var budgetLocationAmount: Double?
-        var expensesLocationAmount: Double?
-        
-        if expensesAmountBase > budgetBaseAmount && expensesAmountBase > budgetBaseAmount + budgetBaseAmount * 0.2 {
-            budgetBaseAmount = location.budget
-            budgetLocationAmount = isHomeLocation ? nil : location.calculateBudgetAmount(in: .location)
-            expensesAmountBase = location.calculateExpensesAmount(in: .base)
-            expensesLocationAmount = isHomeLocation ? nil : location.calculateExpensesAmount(in: .location)
+
+    /// Возвращает справочный загруженный курс для текущего ключа или сохраненный курс локации.
+    /// - Parameters:
+    ///   - location: Локация с сохраненным курсом.
+    ///   - key: Контекст локации, валютной пары и дня для выбора загруженного курса.
+    func rateLocationToHome(for location: Location, key: TodayRateRefreshKey) -> Double {
+        if let loadedRate, loadedRate.key == key {
+            loadedRate.value
         } else {
-            budgetLocationAmount = isHomeLocation ? nil : location.calculateBudgetAmountForToday(in: .location)
-            expensesLocationAmount = isHomeLocation ? nil : location.calculateExpensesAmount(in: .location, withinDateRange: todayRange)
+            location.rateLocationToHome
         }
-        
-        return EventSummaryData(
-            badgeProvider: Location.self,
-            dateRangeProvider: location,
-            budgetBaseAmount: budgetBaseAmount,
-            expensesBaseAmount: expensesAmountBase,
-            baseCurrency: location.baseCurrency,
-            budgetLocationAmount: budgetLocationAmount,
-            expensesLocationAmount: expensesLocationAmount,
-            locationCurrency: location.locationCurrency
-        )
+    }
+
+    /// Загружает справочный курс, отбрасывая отмененные и устаревшие ответы без изменения сохраненных данных.
+    /// - Parameter key: Контекст запроса; nil или одинаковые валюты очищают загруженный курс без запроса сети.
+    func refreshRate(for key: TodayRateRefreshKey?) async {
+        guard !Task.isCancelled else { return }
+
+        let requestID = UUID()
+        activeRequestID = requestID
+        loadedRate = nil
+
+        guard let key, key.from != key.to else { return }
+
+        do {
+            let rate = try await exchangeRateProvider.getRate(from: key.from, to: key.to)
+            try Task.checkCancellation()
+            guard activeRequestID == requestID, rate.isFinite, rate > 0 else { return }
+            loadedRate = (key, rate)
+        } catch {
+            return
+        }
+    }
+}
+
+/// Контекст запроса исключает использование курса другой локации или валютной пары.
+struct TodayRateRefreshKey: Hashable {
+    let locationID: UUID
+    let from: Currency
+    let to: Currency
+    let updatedAt: Date
+    let day: PlainDate
+
+    /// Фиксирует локацию, валютную пару и день, к которым относится загружаемый курс.
+    /// - Parameters:
+    ///   - location: Локация, задающая идентификатор, валютную пару и дату обновления.
+    ///   - day: Календарный день экрана, при смене которого курс запрашивается заново.
+    init(location: Location, day: PlainDate) {
+        locationID = location.id
+        from = location.locationCurrency
+        to = location.homeCurrency
+        updatedAt = location.updatedAt
+        self.day = day
     }
 }

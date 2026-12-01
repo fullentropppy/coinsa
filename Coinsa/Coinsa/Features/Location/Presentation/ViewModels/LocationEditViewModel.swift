@@ -7,6 +7,7 @@
 
 import Foundation
 import Observation
+import SwiftData
 
 /// ViewModel для экрана создания/редактирования локации.
 @MainActor
@@ -16,15 +17,29 @@ final class LocationEditViewModel {
     
     private let currencyConverter: CurrencyConverter
     private let amountManager: AmountManager
+    private let allowsRateRequests: Bool
     
     let trip: Trip
     let location: Location?
     
     // MARK: - Внутреннее состояние
     
-    private var initialSnapshot: Snapshot
+    private var initialSnapshot: LocationEditorSnapshot
     private var hasLoadedInitialRate = false
+    private var budgetInputSide: CurrencyPairSide = .base
     
+    private var snapshot: LocationEditorSnapshot {
+        LocationEditorSnapshot(
+            name: name,
+            startDate: startDate,
+            endDate: endDate,
+            locationCurrency: locationCurrency,
+            rateLocationToHome: rateLocationToHome,
+            exchangeAdjustment: exchangeAdjustment,
+            budget: budgetHomeAmount
+        )
+    }
+
     // MARK: - Состояние UI. Общее поведение и оформление
     
     var isEdit: Bool {
@@ -32,7 +47,7 @@ final class LocationEditViewModel {
     }
     
     var isHomeLocation: Bool {
-        baseCurrency == locationCurrency
+        homeCurrency == locationCurrency
     }
     
     var navigationTitle: LocalizedStringResource {
@@ -40,7 +55,7 @@ final class LocationEditViewModel {
     }
     
     var hasChanges: Bool {
-        Snapshot(viewModel: self) != initialSnapshot
+        snapshot != initialSnapshot
     }
     
     var canSave: Bool {
@@ -50,7 +65,7 @@ final class LocationEditViewModel {
     var validationMessage: LocalizedStringResource? {
         if name.isBlank {
             .validationLocationNameRequired
-        } else if rateLocationToBase <= 0 {
+        } else if rateLocationToHome <= 0 {
             .validationExchangeRateRequired
         } else {
             nil
@@ -73,8 +88,8 @@ final class LocationEditViewModel {
         location?.hasExpenses ?? false
     }
     
-    var baseCurrency: Currency {
-        trip.baseCurrency
+    var homeCurrency: Currency {
+        trip.homeCurrency
     }
     
     // MARK: - Состояние UI. Общие данные
@@ -91,7 +106,7 @@ final class LocationEditViewModel {
     
     // MARK: - Состояние UI. Курс обмена
     
-    var rateLocationToBase: Double {
+    var rateLocationToHome: Double {
         get { currencyConverter.rateQuoteToBase }
         set { currencyConverter.updateRate(newValue) }
     }
@@ -113,7 +128,7 @@ final class LocationEditViewModel {
     
     // MARK: - Состояние UI. Бюджет
     
-    var budgetBaseAmount: Double {
+    var budgetHomeAmount: Double {
         amountManager.baseAmount
     }
     
@@ -127,36 +142,69 @@ final class LocationEditViewModel {
     /// - Parameters:
     ///   - trip: Родительская поездка.
     ///   - preselectedExchangeAdjustment: Предустановленная корректировка курса.
-    convenience init(forCreateWith trip: Trip, preselectedExchangeAdjustment: Double? = nil) {
+    ///   - allowsRateRequests: Разрешать сетевые запросы курсов; отключается для изолированных превью.
+    ///   - exchangeRateProvider: Провайдер курсов; при nil используется Hexarate.
+    convenience init(
+        forCreateWith trip: Trip,
+        preselectedExchangeAdjustment: Double? = nil,
+        allowsRateRequests: Bool = true,
+        exchangeRateProvider: ExchangeRateProvider? = nil
+    ) {
         self.init(
             trip: trip,
             location: nil,
             name: "",
             startDate: trip.startPlainDate.storedDate,
             endDate: trip.endPlainDate.storedDate,
-            locationCurrency: trip.baseCurrency,
-            rateLocationToBase: 1,
+            locationCurrency: trip.homeCurrency,
+            rateLocationToHome: 1,
             exchangeAdjustment: preselectedExchangeAdjustment ?? 0,
-            budget: 0
+            budget: 0,
+            allowsRateRequests: allowsRateRequests,
+            exchangeRateProvider: exchangeRateProvider
         )
     }
     
-    /// Создает ViewModel для редактирования существующей локации.
-    /// - Parameter location: Редактируемая локация.
-    convenience init(forEdit location: Location) {
+    /// Создает черновик локации; возвращает nil, если локация или родительская поездка недоступны.
+    /// - Parameters:
+    ///   - location: Редактируемая локация.
+    ///   - allowsRateRequests: Разрешать сетевые запросы курсов; отключается для изолированных превью.
+    ///   - exchangeRateProvider: Провайдер курсов; при nil используется Hexarate.
+    convenience init?(
+        forEdit location: Location,
+        allowsRateRequests: Bool = true,
+        exchangeRateProvider: ExchangeRateProvider? = nil
+    ) {
+        guard !location.isDeleted, let trip = location.trip, !trip.isDeleted else { return nil }
+
         self.init(
-            trip: location.trip!,
+            trip: trip,
             location: location,
             name: location.name,
             startDate: location.startPlainDate.storedDate,
             endDate: location.endPlainDate.storedDate,
             locationCurrency: location.locationCurrency,
-            rateLocationToBase: location.rateLocationToBase,
+            rateLocationToHome: location.rateLocationToHome,
             exchangeAdjustment: location.exchangeAdjustment,
-            budget: location.budget
+            budget: location.budget,
+            allowsRateRequests: allowsRateRequests,
+            exchangeRateProvider: exchangeRateProvider
         )
     }
     
+    /// Создает черновик локации, конвертер валют и исходный снимок для определения изменений.
+    /// - Parameters:
+    ///   - trip: Родительская поездка.
+    ///   - location: Исходная локация или nil при создании.
+    ///   - name: Начальное название.
+    ///   - startDate: Начальная календарная дата пребывания.
+    ///   - endDate: Конечная календарная дата пребывания.
+    ///   - locationCurrency: Валюта локации.
+    ///   - rateLocationToHome: Начальный курс к домашней валюте.
+    ///   - exchangeAdjustment: Начальная корректировка курса.
+    ///   - budget: Начальный бюджет в домашней валюте.
+    ///   - allowsRateRequests: Разрешать сетевые запросы курсов.
+    ///   - exchangeRateProvider: Провайдер курсов или nil для Hexarate.
     private init(
         trip: Trip,
         location: Location?,
@@ -164,9 +212,11 @@ final class LocationEditViewModel {
         startDate: Date,
         endDate: Date,
         locationCurrency: Currency,
-        rateLocationToBase: Double,
+        rateLocationToHome: Double,
         exchangeAdjustment: Double,
-        budget: Double
+        budget: Double,
+        allowsRateRequests: Bool,
+        exchangeRateProvider: ExchangeRateProvider?
     ) {
         self.trip = trip
         self.location = location
@@ -174,14 +224,13 @@ final class LocationEditViewModel {
         self.startDate = startDate
         self.endDate = endDate
         self.exchangeAdjustment = exchangeAdjustment.nonNegative
-        
-        let exchangeRateProvider = ExchangeRateProvider(service: HexarateService())
+        self.allowsRateRequests = allowsRateRequests
         
         self.currencyConverter = CurrencyConverter(
-            exchangeRateProvider: exchangeRateProvider,
-            baseCurrency: trip.baseCurrency,
+            exchangeRateProvider: exchangeRateProvider ?? ExchangeRateProvider(service: HexarateService()),
+            baseCurrency: trip.homeCurrency,
             quoteCurrency: locationCurrency,
-            rateQuoteToBase: rateLocationToBase
+            rateQuoteToBase: rateLocationToHome
         )
         
         self.amountManager = AmountManager(
@@ -190,12 +239,12 @@ final class LocationEditViewModel {
             quoteAmount: currencyConverter.convertToQuote(fromBase: budget, useExchangeAdjustment: false)
         )
         
-        initialSnapshot = Snapshot(
+        initialSnapshot = LocationEditorSnapshot(
             name: name,
             startDate: startDate,
             endDate: endDate,
             locationCurrency: locationCurrency,
-            rateLocationToBase: rateLocationToBase,
+            rateLocationToHome: rateLocationToHome,
             exchangeAdjustment: exchangeAdjustment,
             budget: budget
         )
@@ -203,57 +252,88 @@ final class LocationEditViewModel {
     
     // MARK: - Операции с валютой
     
+    /// Меняет валюту локации и пересчитывает бюджет с сохранением выбранной стороны ввода.
+    /// - Parameters:
+    ///   - newCurrency: Новая валюта локации.
+    ///   - currentInput: Валюта, в которой пользователь редактирует бюджет.
     func updateLocationCurrency(_ newCurrency: Currency, currentInput: CurrencyContext) {
         guard newCurrency != locationCurrency else { return }
+        budgetInputSide = currencyPairSide(for: currentInput)
+
+        guard allowsRateRequests else {
+            currencyConverter.setCurrencies(base: homeCurrency, quote: newCurrency)
+            amountManager.updateFromRateChange(for: budgetInputSide, useExchangeAdjustment: false)
+            return
+        }
         
         currencyConverter.updateQuoteCurrency(newCurrency) { [weak self] in
             guard let self else { return }
-            guard rateLocationToBase > 0 else { return }
+            guard rateLocationToHome > 0 else { return }
             
             amountManager.updateFromRateChange(
-                for: currencySide(for: currentInput),
+                for: budgetInputSide,
                 useExchangeAdjustment: false
             )
         }
     }
     
     // MARK: - Операции с курсом обмена
+
+    /// Восстанавливает сохраненные валюту и курс после запрета смены валюты, сохраняя домашнюю сумму черновика.
+    func restoreStoredLocationCurrency() {
+        guard let location else { return }
+
+        currencyConverter.cancelRateRefresh()
+        currencyConverter.setCurrencies(base: homeCurrency, quote: location.locationCurrency)
+        currencyConverter.updateRate(location.rateLocationToHome)
+        amountManager.updateFromRateChange(for: .base, useExchangeAdjustment: false)
+    }
     
+    /// Обновляет курс локации и пересчитывает бюджет при положительном значении без корректировки курса.
+    /// - Parameters:
+    ///   - newRate: Новый курс одной единицы валюты локации к домашней валюте.
+    ///   - currentInput: Валюта бюджета, сумму в которой нужно сохранить при пересчете.
     func updateRate(_ newRate: Double, currentInput: CurrencyContext) {
         currencyConverter.updateRate(newRate)
         if newRate > 0 {
             amountManager.updateFromRateChange(
-                for: currencySide(for: currentInput),
+                for: currencyPairSide(for: currentInput),
                 useExchangeAdjustment: false
             )
         }
     }
     
-    func requestRateRefresh(for inputCurrency: CurrencyContext = .base) {
+    /// Запрашивает разрешенное обновление курса и пересчитывает бюджет после успешной загрузки.
+    /// - Parameter inputCurrency: Валюта бюджета, сумму в которой нужно сохранить при пересчете.
+    func requestRateRefresh(for inputCurrency: CurrencyContext = .home) {
+        guard allowsRateRequests else { return }
+        budgetInputSide = currencyPairSide(for: inputCurrency)
         currencyConverter.requestRateRefresh { [weak self] _ in
             guard let self else { return }
             amountManager.updateFromRateChange(
-                for: currencySide(for: inputCurrency),
+                for: budgetInputSide,
                 useExchangeAdjustment: false
             )
         }
     }
     
+    /// Однократно загружает начальный курс новой локации в другой валюте и синхронизирует исходный снимок.
     func loadInitialRateIfNeeded() {
-        guard !hasLoadedInitialRate && !isEdit && !isHomeLocation else { return }
+        guard allowsRateRequests, !hasLoadedInitialRate && !isEdit && !isHomeLocation else { return }
         
         hasLoadedInitialRate = true
         
         currencyConverter.requestRateRefresh { [weak self] rate in
             guard let self else { return }
             
-            rateLocationToBase = rate
-            initialSnapshot = Snapshot(
+            rateLocationToHome = rate
+            amountManager.updateFromRateChange(for: budgetInputSide, useExchangeAdjustment: false)
+            initialSnapshot = LocationEditorSnapshot(
                 name: initialSnapshot.name,
                 startDate: initialSnapshot.startDate,
                 endDate: initialSnapshot.endDate,
                 locationCurrency: initialSnapshot.locationCurrency,
-                rateLocationToBase: rateLocationToBase,
+                rateLocationToHome: rateLocationToHome,
                 exchangeAdjustment: 1,
                 budget: initialSnapshot.budget
             )
@@ -262,17 +342,22 @@ final class LocationEditViewModel {
     
     // MARK: - Операции с бюджетом
     
+    /// Обновляет бюджет в выбранной валюте и пересчитывает вторую сумму без корректировки курса.
+    /// - Parameters:
+    ///   - amount: Новая сумма бюджета в валюте ввода.
+    ///   - inputCurrency: Валюта, в которой задается бюджет.
     func updateBudget(_ amount: Double, in inputCurrency: CurrencyContext) {
+        budgetInputSide = currencyPairSide(for: inputCurrency)
         amountManager.updateAmount(
             amount,
-            for: currencySide(for: inputCurrency),
+            for: currencyPairSide(for: inputCurrency),
             useExchangeAdjustment: false
         )
     }
     
-    private func currencySide(for currency: CurrencyContext) -> CurrencySide {
+    private func currencyPairSide(for currency: CurrencyContext) -> CurrencyPairSide {
         switch currency {
-        case .base:
+        case .home:
             return .base
         case .location, .expense:
             return .quote
@@ -281,78 +366,31 @@ final class LocationEditViewModel {
     
     // MARK: - Операции с хранилищем
     
-    func save(using repository: LocationRepository) {
+    /// Создает или обновляет локацию, передавая репозиторию бюджет в домашней валюте.
+    /// - Parameter repository: Репозиторий для проверки и сохранения локации.
+    func save(using repository: LocationRepository) throws {
         if let location {
-            repository.update(
+            try repository.update(
                 location,
                 name: name,
                 startDate: startDate,
                 endDate: endDate,
                 locationCurrency: locationCurrency,
-                rateLocationToBase: rateLocationToBase,
+                rateLocationToHome: rateLocationToHome,
                 exchangeAdjustment: exchangeAdjustment,
-                budget: budgetBaseAmount
+                budget: budgetHomeAmount
             )
         } else {
-            repository.add(
+            try repository.add(
                 name: name,
                 startDate: startDate,
                 endDate: endDate,
                 locationCurrency: locationCurrency,
-                rateLocationToBase: rateLocationToBase,
+                rateLocationToHome: rateLocationToHome,
                 exchangeAdjustment: exchangeAdjustment,
-                budget: budgetBaseAmount,
+                budget: budgetHomeAmount,
                 trip: trip
             )
-        }
-    }
-}
-
-// MARK: - Внутренние типы
-
-private extension LocationEditViewModel {
-    /// Снимок состояния для отслеживания изменений.
-    struct Snapshot: Equatable {
-        // MARK: - Свойства
-        
-        let name: String
-        let startDate: Date
-        let endDate: Date
-        let locationCurrency: Currency
-        let rateLocationToBase: Double
-        let exchangeAdjustment: Double
-        let budget: Double
-        
-        // MARK: - Инициализация
-        
-        init(viewModel: LocationEditViewModel) {
-            self.init(
-                name: viewModel.name,
-                startDate: viewModel.startDate,
-                endDate: viewModel.endDate,
-                locationCurrency: viewModel.locationCurrency,
-                rateLocationToBase: viewModel.rateLocationToBase,
-                exchangeAdjustment: viewModel.exchangeAdjustment,
-                budget: viewModel.budgetBaseAmount
-            )
-        }
-        
-        init(
-            name: String,
-            startDate: Date,
-            endDate: Date,
-            locationCurrency: Currency,
-            rateLocationToBase: Double,
-            exchangeAdjustment: Double,
-            budget: Double
-        ) {
-            self.name = name.trimmed
-            self.startDate = startDate
-            self.endDate = endDate
-            self.locationCurrency = locationCurrency
-            self.rateLocationToBase = rateLocationToBase
-            self.exchangeAdjustment = exchangeAdjustment
-            self.budget = budget.rounded()
         }
     }
 }

@@ -16,7 +16,7 @@ struct EventAnalyticsSummaryHeader: View {
     // MARK: - Вычисляемые свойства
     
     private var hasBudget: Bool {
-        viewModel.eventSummaryData.budgetBaseAmount > 0
+        viewModel.eventSummaryData.budgetHomeAmount > 0
     }
     
     // MARK: - Инициализация
@@ -30,8 +30,8 @@ struct EventAnalyticsSummaryHeader: View {
     // MARK: - Тело View
     
     var body: some View {
-        VStack(spacing: 14) {
-            VStack(spacing: 8) {
+        VStack(spacing: ViewLayout.Summary.sectionSpacing) {
+            VStack(spacing: ViewLayout.Summary.cardSpacing) {
                 budgetContent
                 expensesContent
             }
@@ -44,19 +44,19 @@ struct EventAnalyticsSummaryHeader: View {
     @ViewBuilder
     private var budgetContent: some View {
         if hasBudget {
-            HStack {
+            HStack(spacing: ViewLayout.Summary.cardSpacing) {
                 EventAmountCardView(
                     title: .amountBudget,
-                    baseAmount: viewModel.eventSummaryData.budgetBaseAmount,
-                    baseCurrency: viewModel.baseCurrency,
+                    homeAmount: viewModel.eventSummaryData.budgetHomeAmount,
+                    homeCurrency: viewModel.homeCurrency,
                     locationAmount: viewModel.eventSummaryData.budgetLocationAmount,
                     locationCurrency: viewModel.locationCurrency
                 )
                 if viewModel.totalDays > 1 {
                     EventAmountCardView(
                         title: .amountBudgetDaily,
-                        baseAmount: viewModel.dailyBaseBudgetAmount,
-                        baseCurrency: viewModel.baseCurrency,
+                        homeAmount: viewModel.dailyHomeBudgetAmount,
+                        homeCurrency: viewModel.homeCurrency,
                         locationAmount: viewModel.dailyLocationBudgetAmount,
                         locationCurrency: viewModel.locationCurrency
                     )
@@ -66,19 +66,19 @@ struct EventAnalyticsSummaryHeader: View {
     }
     
     private var expensesContent: some View {
-        HStack {
+        HStack(spacing: ViewLayout.Summary.cardSpacing) {
             EventAmountCardView(
                 title: .amountExpenses,
-                baseAmount: viewModel.eventSummaryData.expensesBaseAmount,
-                baseCurrency: viewModel.baseCurrency,
+                homeAmount: viewModel.eventSummaryData.expensesHomeAmount,
+                homeCurrency: viewModel.homeCurrency,
                 locationAmount: viewModel.eventSummaryData.expensesLocationAmount,
                 locationCurrency: viewModel.locationCurrency
             )
             if viewModel.totalDays > 1 {
                 EventAmountCardView(
                     title: .amountExpensesDaily,
-                    baseAmount: viewModel.dailyBaseExpensesAmount,
-                    baseCurrency: viewModel.baseCurrency,
+                    homeAmount: viewModel.dailyHomeExpensesAmount,
+                    homeCurrency: viewModel.homeCurrency,
                     locationAmount: viewModel.dailyLocationExpensesAmount,
                     locationCurrency: viewModel.locationCurrency
                 )
@@ -90,9 +90,9 @@ struct EventAnalyticsSummaryHeader: View {
     private var balanceContent: some View {
         if hasBudget {
             EventAmountBalanceView(
-                budgetBaseAmount: viewModel.eventSummaryData.budgetBaseAmount,
-                baseAmountBalance: viewModel.baseAmountBalance,
-                baseCurrency: viewModel.baseCurrency,
+                budgetHomeAmount: viewModel.eventSummaryData.budgetHomeAmount,
+                homeAmountBalance: viewModel.homeAmountBalance,
+                homeCurrency: viewModel.homeCurrency,
                 locationAmountBalance: viewModel.locationAmountBalance,
                 locationCurrency: viewModel.locationCurrency
             )

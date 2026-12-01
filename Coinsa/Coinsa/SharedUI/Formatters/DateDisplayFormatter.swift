@@ -169,18 +169,10 @@ struct DateDisplayFormatter {
 
     // MARK: - Приватные методы
 
-    /// Добавляет компонент времени к шаблону даты при необходимости.
-    /// - Parameters:
-    ///   - dateTemplate: Базовый шаблон даты.
-    ///   - showsTime: Флаг отображения времени.
-    /// - Returns: Итоговый шаблон для форматтера.
     private static func templateWithOptionalTime(dateTemplate: String, showsTime: Bool) -> String {
         showsTime ? "\(dateTemplate)jm" : dateTemplate
     }
     
-    /// Возвращает опорную дату для вычислений относительно текущего момента.
-    /// - Parameter calendar: Календарь для определения текущей даты.
-    /// - Returns: Текущая дата в указанном календаре.
     private static func referenceDate(using calendar: Calendar) -> Date {
         calendar.timeZone == .utc ? CivilDateTime.now.storedDate : Date()
     }

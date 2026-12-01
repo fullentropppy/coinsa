@@ -152,12 +152,6 @@ extension Date {
     
     // MARK: - Приватные методы
     
-    /// Вычисляет разницу от указанной даты в указанных компонентах.
-    /// - Parameters:
-    ///   - date: Дата, относительно которой вычисляется разница.
-    ///   - components: Набор компонентов, которые требуется извлечь из разницы.
-    ///   - calendar: Календарь для вычислений.
-    /// - Returns: Структура `DateComponents` с заполненными запрошенными полями.
     private func difference(
         from date: Date,
         components: Set<Calendar.Component> = [.year, .month, .day, .hour, .minute, .second],

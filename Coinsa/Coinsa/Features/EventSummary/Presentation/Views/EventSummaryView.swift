@@ -20,19 +20,7 @@ struct EventSummaryView: View {
     // MARK: - Вычисляемые свойства
     
     private var showsBudgetAmount: Bool {
-        data.budgetBaseAmount > 0 || showsBudgetIfZero
-    }
-    
-    private var baseAmountBalance: Double {
-        data.budgetBaseAmount - data.expensesBaseAmount
-    }
-    
-    private var locationAmountBalance: Double? {
-        if let budget = data.budgetLocationAmount, let expenses = data.expensesLocationAmount {
-            budget - expenses
-        } else {
-            nil
-        }
+        data.budgetHomeAmount > 0 || showsBudgetIfZero
     }
     
     // MARK: - Инициализация
@@ -64,14 +52,13 @@ struct EventSummaryView: View {
         if !showsHeader && !showsAmounts && !showsAmountBalance {
             EmptyView()
         } else {
-            VStack(spacing: 14) {
+            VStack(spacing: ViewLayout.Summary.sectionSpacing) {
                 if showsHeader {
                     headerContent
                 }
                 if showsAmounts {
                     amountsContent
                 }
-                
                 if showsAmountBalance {
                     amountBalanceContent
                 }
@@ -84,7 +71,7 @@ struct EventSummaryView: View {
     @ViewBuilder
     private var headerContent: some View {
         if let badgeProvider = data.badgeProvider, let dateRangeProvider = data.dateRangeProvider {
-            HStack {
+            HStack(spacing: ViewLayout.Row.metadataSpacing) {
                 Badge(style: .combined(
                     icon: badgeProvider.secondaryIcon,
                     badge: dateRangeProvider.status.localizedResource,
@@ -95,26 +82,27 @@ struct EventSummaryView: View {
                     from: dateRangeProvider.startPlainDate,
                     to: dateRangeProvider.endPlainDate
                 )
+                DotDivider.secondarySmall()
                 CountLabel.daysSecondarySmall(dateRangeProvider.totalDays)
             }
         }
     }
     
     private var amountsContent: some View {
-        HStack {
+        HStack(spacing: ViewLayout.Summary.cardSpacing) {
             if showsBudgetAmount {
                 EventAmountCardView(
-                    title: .amountBudget,
-                    baseAmount: data.budgetBaseAmount,
-                    baseCurrency: data.baseCurrency,
+                    title: data.budgetTitle,
+                    homeAmount: data.budgetHomeAmount,
+                    homeCurrency: data.homeCurrency,
                     locationAmount: data.budgetLocationAmount,
                     locationCurrency: data.locationCurrency
                 )
             }
             EventAmountCardView(
-                title: .amountExpenses,
-                baseAmount: data.expensesBaseAmount,
-                baseCurrency: data.baseCurrency,
+                title: data.expensesTitle,
+                homeAmount: data.expensesHomeAmount,
+                homeCurrency: data.homeCurrency,
                 locationAmount: data.expensesLocationAmount,
                 locationCurrency: data.locationCurrency
             )
@@ -125,10 +113,10 @@ struct EventSummaryView: View {
     private var amountBalanceContent: some View {
         if showsBudgetAmount {
             EventAmountBalanceView(
-                budgetBaseAmount: data.budgetBaseAmount,
-                baseAmountBalance: baseAmountBalance,
-                baseCurrency: data.baseCurrency,
-                locationAmountBalance: locationAmountBalance,
+                budgetHomeAmount: data.budgetHomeAmount,
+                homeAmountBalance: data.homeAmountBalance,
+                homeCurrency: data.homeCurrency,
+                locationAmountBalance: data.locationAmountBalance,
                 locationCurrency: data.locationCurrency
             )
         }

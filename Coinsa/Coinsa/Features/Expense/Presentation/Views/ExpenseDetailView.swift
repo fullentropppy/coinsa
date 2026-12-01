@@ -11,14 +11,42 @@ import MapKit
 
 /// Детальный экран траты.
 struct ExpenseDetailView: View {
+    // MARK: - Константы
+
+    private enum Layout {
+        /// Половина ширины перехода маски фона в долях высоты экрана.
+        static let gradientTransitionHalfWidth: CGFloat = 0.1
+        /// Расстояние камеры фоновой карты до места траты в метрах.
+        static let mapCameraDistance: Double = 10_000
+        /// Делитель верхнего отступа карты, определяющего вертикальную позицию маркера.
+        static let mapTopInsetDivisor: CGFloat = 1.2
+        /// Множитель высоты при расчете границы градиентной маски.
+        static let gradientHeightMultiplier: CGFloat = 1.2
+        /// Отступы блоков сумм внутри карточки подробностей траты.
+        static let amountBlockInset: CGFloat = 10
+        /// Интервал под подписью способа оплаты перед основной суммой.
+        static let paymentLabelBottomInset: CGFloat = 2
+    }
+
+    nonisolated private enum ContentSpace: Hashable {
+        case form
+    }
+
     // MARK: - Хранимые свойства
 
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.modelContext) private var context
+    @Environment(\.displayScale) private var displayScale
+    @Environment(\.haptics) private var haptics
     
     @State private var isShowingExpenseEdit = false
+    @State private var isShowingExpenseCopy = false
+    @State private var isShowingExpenseMove = false
+    @State private var isShowingDeleteConfirmation = false
+    @State private var isShowingDeletionError = false
     @State private var isShowingMap = false
-    @State private var mapMarkerPosition: MapCameraPosition
+    @State private var isVisible = false
+    @State private var contentBottom: CGFloat = 0
     
     private let expense: Expense
         
@@ -28,59 +56,53 @@ struct ExpenseDetailView: View {
         ExpenseDetailViewModel(expense: expense)
     }
 
-    private var formBackgroundVisibility: Visibility {
-        viewModel.coordinate == nil ? .visible : .hidden
-    }
-    
-    private var formBackgroundGradient: LinearGradient {
-        var lastStopLocation = 0.65
-        
-        if viewModel.isExpenseBaseCurrency {
-            lastStopLocation -= 0.1
-        }
-        
-        if expense.comment == nil {
-            lastStopLocation -= 0.1
-        }
+    /// Создает маску размытия карты с переходом у нижней границы содержимого формы и ограничением позиций градиента.
+    /// - Parameters:
+    ///   - contentInset: Высота области под содержимым формы.
+    ///   - height: Высота области градиента для нормализации перехода.
+    private func formBackgroundGradient(contentInset: CGFloat, height: CGFloat) -> LinearGradient {
+        let lastStopLocation = contentInset / max(height, 1)
 
         return LinearGradient(
             stops:
                 [
                     .init(color: .black, location: 0),
-                    .init(color: .black, location: lastStopLocation - 0.15),
-                    .init(color: .clear, location: lastStopLocation)
+                    .init(color: .black, location: max(lastStopLocation - Layout.gradientTransitionHalfWidth, 0)),
+                    .init(color: .clear, location: min(lastStopLocation + Layout.gradientTransitionHalfWidth, 1))
                 ],
             startPoint: .top,
             endPoint: .bottom
         )
     }
     
-    private var listRowBackgroundMaterial: Material {
-        if viewModel.coordinate == nil {
-            .bar
-        } else {
-            colorScheme == .light ? .regularMaterial : .thinMaterial
-        }
-    }
-        
-    private var mapCameraPosition: MapCameraPosition? {
-        if let cameraCoordinate = viewModel.cameraCoreCoordinate {
-            .camera(MapCamera(centerCoordinate: cameraCoordinate, distance: 10000))
-        } else {
-            nil
-        }
-    }
-    
     // MARK: - Инициализация
 
+    /// Создает экран подробностей переданной траты.
+    /// - Parameter expense: Трата, подробности и действия которой отображаются на экране.
     init(_ expense: Expense) {
         self.expense = expense
-        self.mapMarkerPosition = .automatic
     }
     
     // MARK: - Тело View
 
     var body: some View {
+        Group {
+            if !expense.isDeleted, expense.modelContext === context {
+                expenseDetailContent
+            } else {
+                Color.clear
+            }
+        }
+        .onAppear {
+            isVisible = true
+            checkIfDeleted()
+        }
+        .onDisappear {
+            isVisible = false
+        }
+    }
+
+    private var expenseDetailContent: some View {
         expenseDetailForm
             .navigationTitle(viewModel.navigationTitle)
             .navigationSubtitle(viewModel.navigationSubtitle)
@@ -89,98 +111,163 @@ struct ExpenseDetailView: View {
                 toolbarContent
             }
             .sheet(isPresented: $isShowingExpenseEdit) {
-                ExpenseEditView(forEdit: expense) {
+                ExpenseEditorView(forEdit: expense) {
                     dismiss()
                 }
             }
+            .sheet(isPresented: $isShowingExpenseCopy) {
+                ExpenseDestinationView(source: expense)
+            }
+            .sheet(isPresented: $isShowingExpenseMove) {
+                ExpenseDestinationView(source: expense, mode: .move)
+            }
+            .deleteConfirmationAlert(
+                isPresented: $isShowingDeleteConfirmation,
+                title: .expenseDeleteTitle,
+                message: .expenseDeleteMessage,
+                onConfirm: confirmDelete,
+                onCancel: { isShowingDeleteConfirmation = false }
+            )
+            .notificationAlert(
+                isPresented: $isShowingDeletionError,
+                title: .expenseStorageErrorTitle,
+                message: .expenseStorageErrorDeleteMessage,
+                isError: true
+            )
             .fullScreenCover(isPresented: $isShowingMap) {
                 if let coordinate = expense.coordinate {
                     FullScreenMapView(
                         coordinate: coordinate,
-                        title: .expensePlaceOfExpense
+                        title: viewModel.expense.subcategory.localizedResource,
+                        markerTitle: .expensePlace,
+                        markerSystemImage: expense.subcategory.secondaryIcon,
+                        markerTint: expense.subcategory.accentColor
                     )
                 }
-            }
-            .onAppear {
-                checkIfDeleted()
             }
     }
 
     // MARK: - Основной контент
     
     private var expenseDetailForm: some View {
-        ZStack {
-            backgroundContent
-            
-            Form {
-                mainSection
-                commentSection
+        GeometryReader { geometry in
+            let visibleFrame = geometry.frame(in: .named(ContentSpace.form))
+
+            ZStack {
+                backgroundContent(
+                    safeAreaBottom: visibleFrame.maxY
+                )
+
+                Form {
+                    mainSection(visibleFrame: visibleFrame)
+                    commentSection(visibleFrame: visibleFrame)
+                }
+                .scrollContentBackground(.hidden)
             }
-            .scrollContentBackground(formBackgroundVisibility)
         }
+        .coordinateSpace(name: ContentSpace.form)
         .onTapGesture {
-            isShowingMap = true
+            if viewModel.coordinate != nil {
+                isShowingMap = true
+            }
         }
     }
     
     // MARK: - Секции
 
-    private var mainSection: some View {
+    private func mainSection(visibleFrame: CGRect) -> some View {
         Section {
-            VStack(spacing: 14) {
+            VStack(spacing: ViewLayout.Summary.sectionSpacing) {
                 headerContent
                 cardContent
                 additionalInfoContent
             }
+            .fixedSize(horizontal: false, vertical: true)
         }
         .listRowBackground(
-            RoundedRectangle(cornerRadius: 0).fill(listRowBackgroundMaterial)
+            sectionBackground(isLast: expense.comment == nil, visibleFrame: visibleFrame)
         )
     }
     
     @ViewBuilder
-    private var commentSection: some View {
+    private func commentSection(visibleFrame: CGRect) -> some View {
         if let comment = expense.comment {
             Section {
-                HStack {
-                    Image(systemName: "ellipsis.bubble")
-                        .foregroundStyle(.secondary)
-                        .padding(.vertical, 1)
-                        .frame(maxHeight: .infinity, alignment: .topLeading)
-
+                HStack(alignment: .top) {
+                    CommentIcon()
                     Text(comment)
                 }
             }
             .listRowBackground(
-                RoundedRectangle(cornerRadius: 0).fill(listRowBackgroundMaterial)
+                sectionBackground(isLast: true, visibleFrame: visibleFrame)
             )
         }
     }
     
     // MARK: - Компоненты
     
+    /// Размещает карту под формой с отступами по геометрии содержимого; без координат показывает фон части суток.
+    /// - Parameter safeAreaBottom: Нижняя граница безопасной области в системе координат формы.
     @ViewBuilder
-    private var backgroundContent: some View {
-        if let coordinate = viewModel.coordinate, let mapCameraPosition {
-            Map(position: $mapMarkerPosition) {
-                Marker("", coordinate: coordinate)
-            }
-            .onAppear {
-                mapMarkerPosition = mapCameraPosition
+    private func backgroundContent(safeAreaBottom: CGFloat) -> some View {
+        if isVisible, let coordinate = viewModel.coordinate {
+            GeometryReader { geometry in
+                let frame = geometry.frame(in: .named(ContentSpace.form))
+                let bottomInset = min(max(frame.maxY - safeAreaBottom, 0), geometry.size.height)
+                let topInset = min(max(contentBottom - frame.minY, 0), geometry.size.height - bottomInset)
+
+                ZStack {
+                    Map(position: .constant(.camera(MapCamera(centerCoordinate: coordinate, distance: Layout.mapCameraDistance)))) {
+                        Marker("", systemImage: expense.subcategory.secondaryIcon, coordinate: coordinate)
+                            .tint(expense.subcategory.accentColor)
+                    }
+                    .safeAreaPadding(EdgeInsets(
+                        top: topInset / Layout.mapTopInsetDivisor,
+                        leading: 0,
+                        bottom: bottomInset,
+                        trailing: 0
+                    ))
+
+                    Rectangle()
+                        .fill(.ultraThinMaterial)
+                        .mask {
+                            formBackgroundGradient(
+                                contentInset: topInset,
+                                height: geometry.size.height * Layout.gradientHeightMultiplier
+                            )
+                        }
+                }
             }
             .ignoresSafeArea()
-
-            Rectangle()
-                .fill(.ultraThinMaterial)
-                .mask {
-                    formBackgroundGradient
-                }
-                .ignoresSafeArea()
+        } else {
+            DaySegmentBackground(daySegment: .from(civilDateTime: expense.civilDateTime))
         }
+    }
+
+    /// Отслеживает нижнюю границу последней секции для фона карты, округляя ее до пикселя и ограничивая видимой областью.
+    /// - Parameters:
+    ///   - isLast: Признак последней секции формы.
+    ///   - visibleFrame: Видимая область формы для ограничения отслеживаемой координаты.
+    private func sectionBackground(isLast: Bool, visibleFrame: CGRect) -> some View {
+        let tracksContentBottom = isLast && isVisible && viewModel.coordinate != nil
+        let scale = displayScale
+
+        return RoundedRectangle(cornerRadius: 0)
+            .fill(.regularMaterial)
+            .onGeometryChange(for: CGFloat?.self) { geometry in
+                guard tracksContentBottom else { return nil }
+                let bottom = geometry.frame(in: .named(ContentSpace.form)).maxY
+                let roundedBottom = (bottom * scale).rounded() / scale
+                return min(max(roundedBottom, visibleFrame.minY), visibleFrame.maxY)
+            } action: { bottom in
+                if let bottom {
+                    contentBottom = bottom
+                }
+            }
     }
     
     private var headerContent: some View {
-        HStack {
+        HStack(spacing: ViewLayout.Row.metadataSpacing) {
             expense.subcategory.makeBadge()
             Spacer()
             DateLabel.secondarySmall(expense.civilDateTime)
@@ -188,7 +275,20 @@ struct ExpenseDetailView: View {
     }
     
     private var cardContent: some View {
-        VStack(alignment: .center) {
+        VStack(alignment: .leading) {
+            HStack(spacing: ViewLayout.Label.iconSpacing) {
+                Image(systemName: expense.paymentMethod.primaryIcon)
+                    .fontWeight(.semibold)
+                Text(expense.paymentMethod == .card ? .expensePaidByCard : .expensePaidInCash)
+                DotDivider.secondarySmall()
+                Text(expense.timeZone.gmtOffsetDisplay)
+                    .appTextStyle(.secondaryCaption)
+            }
+            .appTextStyle(.secondaryFootnote)
+            .padding(.leading, Layout.amountBlockInset)
+            .padding(.top, Layout.amountBlockInset)
+            .padding(.bottom, Layout.paymentLabelBottomInset)
+            
             AmountText(
                 viewModel.primaryAmount,
                 font: .title,
@@ -196,14 +296,8 @@ struct ExpenseDetailView: View {
                 currencyFont: .title.monospaced(),
                 currencyColor: .secondary
             )
-            .padding(.top, 28)
-            .padding(.bottom, 14)
-            
-            Image(systemName: expense.paymentMethod.primaryIcon)
-                .imageScale(.medium)
-                .fontWeight(.semibold)
-                .foregroundStyle(.secondary)
-                .padding(.bottom, 28)
+            .padding(.leading, Layout.amountBlockInset)
+            .padding(.bottom, Layout.amountBlockInset)
             
             if let secondaryAmount = viewModel.secondaryAmount,
                let secondaryCurrency = viewModel.secondaryCurrency {
@@ -216,20 +310,19 @@ struct ExpenseDetailView: View {
                     currency: secondaryCurrency,
                     currencyFont: .body.monospaced()
                 )
-                .padding(14)
+                .padding(Layout.amountBlockInset)
             }
         }
-        .padding(10)
-        .frame(maxWidth: .infinity)
-        .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .padding(ViewLayout.Card.contentInset)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .glassEffect(.regular, in: RoundedRectangle(cornerRadius: ViewLayout.Card.cornerRadius, style: .continuous))
     }
     
     @ViewBuilder
     private var additionalInfoContent: some View {
         if let adjustedRateDescription = viewModel.exchangeRateDescription {
             Text(adjustedRateDescription)
-                .font(.footnote)
-                .foregroundStyle(.secondary)
+                .appTextStyle(.secondaryFootnote)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity, alignment: .center)
         }
@@ -240,13 +333,38 @@ struct ExpenseDetailView: View {
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
         ToolbarItemGroup(placement: .topBarTrailing) {
-            ToolbarButton.edit {
+            DetailActionsMenu(title: .expenseActions, onEdit: {
                 isShowingExpenseEdit = true
+            }, onDelete: {
+                isShowingDeleteConfirmation = true
+            }) {
+                Button {
+                    haptics.trigger(.tap)
+                    isShowingExpenseMove = true
+                } label: {
+                    Label(.expenseMoveAction, systemImage: AppSymbols.arrowForwardToLine)
+                }
+                .disabled(!viewModel.canMove)
+                Button {
+                    haptics.trigger(.tap)
+                    isShowingExpenseCopy = true
+                } label: {
+                    Label(.expenseCopyAction, systemImage: AppSymbols.docOnDoc)
+                }
             }
         }
     }
     
     // MARK: - Действия
+
+    private func confirmDelete() {
+        do {
+            try ExpenseRepository(context: context).delete(expense)
+            dismiss()
+        } catch {
+            isShowingDeletionError = true
+        }
+    }
     
     private func checkIfDeleted() {
         if expense.modelContext == nil {
@@ -258,7 +376,13 @@ struct ExpenseDetailView: View {
 // MARK: - Превью
 
 #Preview {
-    NavigationStack {
-        ExpenseDetailView(PreviewGenerator.makeExampleExpense())
+    @Previewable @State var preview = ExpenseFormPreviewData(isEditing: true)
+
+    if let expense = preview.viewModel?.expense {
+        NavigationStack {
+            ExpenseDetailView(expense)
+        }
+        .modelContainer(preview.container)
+        .environment(preview.settingsStore)
     }
 }

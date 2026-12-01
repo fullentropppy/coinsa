@@ -7,6 +7,7 @@
 
 import Foundation
 import Observation
+import SwiftData
 
 /// ViewModel для экрана создания/редактирования поездки.
 @MainActor
@@ -14,7 +15,17 @@ import Observation
 final class TripEditViewModel {
     // MARK: - Внутреннее состояние
 
-    private let initialSnapshot: Snapshot
+    private let initialSnapshot: TripEditorSnapshot
+
+    private var snapshot: TripEditorSnapshot {
+        TripEditorSnapshot(
+            name: name,
+            startDate: startDate,
+            endDate: endDate,
+            homeCurrency: homeCurrency,
+            generalExpensesBudget: generalExpensesBudget
+        )
+    }
     
     // MARK: - Зависимости
     
@@ -31,7 +42,7 @@ final class TripEditViewModel {
     }
 
     var hasChanges: Bool {
-        Snapshot(viewModel: self) != initialSnapshot
+        snapshot != initialSnapshot
     }
 
     var canSave: Bool {
@@ -41,17 +52,20 @@ final class TripEditViewModel {
     var validationMessage: LocalizedStringResource? {
         if name.isBlank {
             .validationTripNameRequired
+        } else if !generalExpensesBudget.isFinite || generalExpensesBudget < 0 {
+            .validationTripGeneralExpensesBudgetInvalid
         } else {
             nil
         }
     }
 
-    var hasLocations: Bool {
-        trip?.hasLocations ?? false
+    var isHomeCurrencyLocked: Bool {
+        guard let trip, !trip.isDeleted, trip.modelContext != nil else { return false }
+        return !trip.canChangeHomeCurrency
     }
     
     var totalDays: Int {
-        endDate.days(from: startDate) + 1
+        PlainDate(endDate).days(from: PlainDate(startDate)) + 1
     }
     
     // MARK: - Состояние UI. Общие данные
@@ -65,105 +79,94 @@ final class TripEditViewModel {
         }
     }
     var endDate: Date
-    var baseCurrency: Currency
+    var homeCurrency: Currency
+    var generalExpensesBudget: Double
     
     // MARK: - Инициализация
 
     /// Создает ViewModel для новой поездки.
-    /// - Parameter baseCurrency: Основная валюта по умолчанию.
-    convenience init(forCreateWith baseCurrency: Currency) {
+    /// - Parameter homeCurrency: Домашняя валюта по умолчанию.
+    convenience init(forCreateWith homeCurrency: Currency) {
         self.init(
             trip: nil,
             name: "",
             startDate: PlainDate.today.storedDate,
             endDate: PlainDate.today.storedDate,
-            baseCurrency: baseCurrency
+            homeCurrency: homeCurrency,
+            generalExpensesBudget: 0
         )
     }
     
-    /// Создает ViewModel для редактирования существующей поездки.
+    /// Создает черновик существующей поездки или возвращает nil, если она недоступна в хранилище.
     /// - Parameter trip: Редактируемая поездка.
-    convenience init(forEdit trip: Trip) {
+    convenience init?(forEdit trip: Trip) {
+        guard !trip.isDeleted, trip.modelContext != nil else { return nil }
+
         self.init(
             trip: trip,
             name: trip.name,
             startDate: trip.startPlainDate.storedDate,
             endDate: trip.endPlainDate.storedDate,
-            baseCurrency: trip.baseCurrency
+            homeCurrency: trip.homeCurrency,
+            generalExpensesBudget: trip.generalExpensesBudget
         )
     }
 
+    /// Создает черновик поездки и исходный снимок для определения изменений.
+    /// - Parameters:
+    ///   - trip: Исходная поездка или nil при создании.
+    ///   - name: Начальное название.
+    ///   - startDate: Начальная календарная дата поездки.
+    ///   - endDate: Конечная календарная дата поездки.
+    ///   - homeCurrency: Домашняя валюта черновика.
+    ///   - generalExpensesBudget: Начальный бюджет общих трат в домашней валюте.
     private init(
         trip: Trip?,
         name: String,
         startDate: Date,
         endDate: Date,
-        baseCurrency: Currency
+        homeCurrency: Currency,
+        generalExpensesBudget: Double
     ) {
         self.trip = trip
         self.name = name
         self.startDate = startDate
         self.endDate = endDate
-        self.baseCurrency = baseCurrency
+        self.homeCurrency = homeCurrency
+        self.generalExpensesBudget = generalExpensesBudget
         
-        self.initialSnapshot = Snapshot(
+        self.initialSnapshot = TripEditorSnapshot(
             name: name,
             startDate: startDate,
             endDate: endDate,
-            baseCurrency: baseCurrency
+            homeCurrency: homeCurrency,
+            generalExpensesBudget: generalExpensesBudget
         )
     }
     
     // MARK: - Операции с хранилищем
 
-    func save(using repository: TripRepository) {
+    /// Сохраняет поездку и бюджет общих трат, передавая исходную домашнюю валюту для проверки при обновлении.
+    /// - Parameter repository: Репозиторий для проверки и сохранения поездки.
+    func save(using repository: TripRepository) throws {
         if let trip {
-            repository.update(
+            try repository.update(
                 trip,
                 name: name,
                 startDate: startDate,
                 endDate: endDate,
-                baseCurrency: baseCurrency
+                homeCurrency: homeCurrency,
+                generalExpensesBudget: generalExpensesBudget,
+                expectedHomeCurrency: initialSnapshot.homeCurrency
             )
         } else {
-            repository.add(
+            try repository.add(
                 name: name,
                 startDate: startDate,
                 endDate: endDate,
-                baseCurrency: baseCurrency
+                homeCurrency: homeCurrency,
+                generalExpensesBudget: generalExpensesBudget
             )
-        }
-    }
-}
-
-// MARK: - Внутренние типы
-
-private extension TripEditViewModel {
-    /// Снимок состояния для отслеживания изменений.
-    struct Snapshot: Equatable {
-        // MARK: - Свойства
-
-        let name: String
-        let startDate: Date
-        let endDate: Date
-        let baseCurrency: Currency
-
-        // MARK: - Инициализация
-
-        init(viewModel: TripEditViewModel) {
-            self.init(
-                name: viewModel.name,
-                startDate: viewModel.startDate,
-                endDate: viewModel.endDate,
-                baseCurrency: viewModel.baseCurrency
-            )
-        }
-        
-        init(name: String, startDate: Date, endDate: Date, baseCurrency: Currency) {
-            self.name = name.trimmed
-            self.startDate = startDate
-            self.endDate = endDate
-            self.baseCurrency = baseCurrency
         }
     }
 }

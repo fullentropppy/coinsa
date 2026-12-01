@@ -25,8 +25,8 @@ struct LocationDetailViewModel {
     
     // MARK: - Вычисляемые свойства. Валюта и сумма
     
-    var baseCurrency: Currency {
-        location.baseCurrency
+    var homeCurrency: Currency {
+        location.homeCurrency
     }
     
     var locationCurrency: Currency {
@@ -34,50 +34,54 @@ struct LocationDetailViewModel {
     }
     
     var isHomeLocation: Bool {
-        baseCurrency == locationCurrency
+        homeCurrency == locationCurrency
     }
     
     // MARK: - Вычисляемые свойства. Общие данные
     
     var eventHeaderData: EventSummaryData {
-        let budgetBaseAmount = location.calculateBudgetAmount(in: CurrencyContext.base)
+        let budgetHomeAmount = location.calculateBudgetAmount(in: CurrencyContext.home)
         let budgetLocationAmount = isHomeLocation ? nil : location.calculateBudgetAmount(in: CurrencyContext.location)
-        let expensesAmountBase = location.calculateExpensesAmount(in: CurrencyContext.base)
-        let expensesAmountLocal = isHomeLocation ? nil : location.calculateExpensesAmount(in: CurrencyContext.location)
+        let expensesHomeAmount = location.calculateExpensesAmount(in: CurrencyContext.home)
+        let expensesLocationAmount = isHomeLocation ? nil : location.calculateExpensesAmount(in: CurrencyContext.location)
         let locationCurrency = isHomeLocation ? nil : locationCurrency
+        let homeAmountBalance = budgetHomeAmount - expensesHomeAmount
 
         return EventSummaryData(
             badgeProvider: Location.self,
             dateRangeProvider: location,
-            budgetBaseAmount: budgetBaseAmount,
-            expensesBaseAmount: expensesAmountBase,
-            baseCurrency: baseCurrency,
+            budgetHomeAmount: budgetHomeAmount,
+            expensesHomeAmount: expensesHomeAmount,
+            homeCurrency: homeCurrency,
             budgetLocationAmount: budgetLocationAmount,
-            expensesLocationAmount: expensesAmountLocal,
-            locationCurrency: locationCurrency
+            expensesLocationAmount: expensesLocationAmount,
+            locationCurrency: locationCurrency,
+            homeAmountBalance: homeAmountBalance,
+            locationAmountBalance: isHomeLocation ? nil : location.currencyConversion.locationAmount(forHomeAmount: homeAmountBalance)
         )
     }
 
     var eventAnalyticsData: EventCategoryAnalyticsData {
-        let isHomeLocation = locationCurrency == baseCurrency
+        let isHomeLocation = locationCurrency == homeCurrency
         
         let expensesAmountByCategoryBase = location.calculateExpensesAmountByCategory(
-            in: CurrencyContext.base
+            in: CurrencyContext.home
         )
 
         let expensesLocationAmountByCategory = isHomeLocation ? nil : location.calculateExpensesAmountByCategory(
             in: CurrencyContext.location
         )
-        let locationBudget = isHomeLocation ? nil : location.calculateBudgetAmount(in: CurrencyContext.location)
 
         return EventCategoryAnalyticsData(
+            title: location.name,
             dateRangeProvider: location,
-            baseCurrency: baseCurrency,
+            homeCurrency: homeCurrency,
             locationCurrency: isHomeLocation ? nil : locationCurrency,
             baseBudget: location.budget,
-            locationBudget: locationBudget,
+            locationConversion: isHomeLocation ? nil : location.currencyConversion,
             expensesAmountByCategory: slices(from: expensesAmountByCategoryBase, localValues: expensesLocationAmountByCategory),
-            expenses: location.expenses ?? []
+            expenses: location.expenses ?? [],
+            locations: nil
         )
     }
     
@@ -141,7 +145,7 @@ struct LocationDetailViewModel {
         ExpenseCategory.allCases.map { category in
             ExpenseAnalyticsSlice(
                 category: category,
-                baseAmount: baseValues[category] ?? 0,
+                homeAmount: baseValues[category] ?? 0,
                 locationAmount: localValues?[category]
             )
         }

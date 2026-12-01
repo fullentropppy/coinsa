@@ -8,12 +8,15 @@
 import SwiftUI
 
 extension EventAnalyticsMetric: LocalizedResourceProviding {
+    // MARK: - Вычисляемые свойства
+
     /// Локализованное название метрики аналитики.
     var localizedResource: LocalizedStringResource {
         switch self {
         case .summary: .analyticsSummary
         case .days: .analyticsDays
         case .categories: .analyticsCategories
+        case .locations: .analyticsLocations
         }
     }
 }

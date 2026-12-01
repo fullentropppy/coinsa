@@ -12,13 +12,21 @@ struct ExpenseRowView: View {
     // MARK: - Свойства
 
     private let expense: Expense
+    private let showsDailySpendingExclusion: Bool
+    
+    private var hasComment: Bool {
+        expense.comment != nil
+    }
     
     // MARK: - Инициализация
     
     /// Создает строку для отображения траты.
-    /// - Parameter expense: Трата для отображения.
-    init(_ expense: Expense) {
+    /// - Parameters:
+    ///   - expense: Трата для отображения.
+    ///   - showsDailySpendingExclusion: Показывать исключение из дневных трат цветом основной суммы.
+    init(_ expense: Expense, showsDailySpendingExclusion: Bool = false) {
         self.expense = expense
+        self.showsDailySpendingExclusion = showsDailySpendingExclusion
     }
     
     // MARK: - Тело View
@@ -34,33 +42,26 @@ struct ExpenseRowView: View {
     // MARK: - Компоненты
     
     private var leftStack: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: ViewLayout.Row.contentSpacing) {
             expense.subcategory.makeBadge()
-            HStack(alignment: .lastTextBaseline, spacing: 4) {
+            HStack(alignment: .lastTextBaseline, spacing: ViewLayout.Row.metadataSpacing) {
                 DateLabel.secondarySmall(expense.civilDateTime)
-                commentIcon
+                if hasComment {
+                    DotDivider.secondarySmall()
+                    CommentIcon(isCompact: true)
+                }
             }
             
         }
     }
     
-    @ViewBuilder
-    private var commentIcon: some View {
-        if expense.comment != nil {
-            Image(systemName: "ellipsis.bubble")
-                .imageScale(.small)
-                .font(.footnote)
-                .fontWeight(.medium)
-                .foregroundStyle(.secondary)
-        }
-    }
-    
     private var rightStack: some View {
         AmountStack(
-            baseAmount: expense.baseAmount,
-            baseCurrency: expense.baseCurrency,
+            homeAmount: expense.homeAmount,
+            homeCurrency: expense.homeCurrency,
             expenseAmount: expense.amount(in: .expense),
-            expenseCurrency: expense.expenseCurrency
+            expenseCurrency: expense.expenseCurrency,
+            primaryAmountColor: showsDailySpendingExclusion && (expense.isExcludedFromDailySpending || expense.isGeneralExpense) ? .secondary : .primary
         )
     }
 }

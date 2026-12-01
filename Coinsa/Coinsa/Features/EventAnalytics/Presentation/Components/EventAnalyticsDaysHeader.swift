@@ -11,34 +11,69 @@ import SwiftUI
 struct EventAnalyticsDaysHeader: View {
     // MARK: - Хранимые свойства
 
-    private let viewModel: EventAnalyticsViewModel
+    private let homeAmount: Double
+    private let homeCurrency: Currency
+    private let locationAmount: Double?
+    private let locationCurrency: Currency?
+    private let amountTitle: LocalizedStringResource
+    private let halfAmountTitle: LocalizedStringResource
     
     // MARK: - Инициализация
 
     /// Создает шапку вкладки дневной аналитики.
     /// - Parameter viewModel: ViewModel аналитики события.
     init(viewModel: EventAnalyticsViewModel) {
-        self.viewModel = viewModel
+        let peak = viewModel.summaryChartPeakPoint
+        self.init(
+            homeAmount: peak?.homeAmount ?? 0,
+            homeCurrency: viewModel.homeCurrency,
+            locationAmount: peak?.locationAmount,
+            locationCurrency: viewModel.locationCurrency
+        )
+    }
+
+    /// Создает шапку с опорной суммой графика и ее половиной.
+    /// - Parameters:
+    ///   - homeAmount: Опорная сумма графика в домашней валюте.
+    ///   - homeCurrency: Домашняя валюта события.
+    ///   - locationAmount: Соответствующая сумма в валюте локации.
+    ///   - locationCurrency: Дополнительная валюта при аналитике локации.
+    ///   - amountTitle: Заголовок карточки опорной суммы.
+    ///   - halfAmountTitle: Заголовок карточки половины опорной суммы.
+    init(
+        homeAmount: Double,
+        homeCurrency: Currency,
+        locationAmount: Double?,
+        locationCurrency: Currency?,
+        amountTitle: LocalizedStringResource = .amountExpensesDailyMax,
+        halfAmountTitle: LocalizedStringResource = .analyticsAmountExpensesHalf
+    ) {
+        self.homeAmount = homeAmount
+        self.homeCurrency = homeCurrency
+        self.locationAmount = locationAmount
+        self.locationCurrency = locationCurrency
+        self.amountTitle = amountTitle
+        self.halfAmountTitle = halfAmountTitle
     }
     
     // MARK: - Тело View
     
     var body: some View {
-        VStack(spacing: 14) {
-            HStack {
+        VStack(spacing: ViewLayout.Summary.sectionSpacing) {
+            HStack(spacing: ViewLayout.Summary.cardSpacing) {
                 EventAmountCardView(
-                    title: .amountExpensesDailyMax,
-                    baseAmount: viewModel.maxDailyBaseExpenseAmount,
-                    baseCurrency: viewModel.baseCurrency,
-                    locationAmount: viewModel.maxDailyLocationExpenseAmount,
-                    locationCurrency: viewModel.locationCurrency
+                    title: amountTitle,
+                    homeAmount: homeAmount,
+                    homeCurrency: homeCurrency,
+                    locationAmount: locationAmount,
+                    locationCurrency: locationCurrency
                 )
                 EventAmountCardView(
-                    title: .amountExpensesDailyAverage,
-                    baseAmount: viewModel.halfDailyBaseExpenseAmount,
-                    baseCurrency: viewModel.baseCurrency,
-                    locationAmount: viewModel.halfDailyLocationExpenseAmount,
-                    locationCurrency: viewModel.locationCurrency
+                    title: halfAmountTitle,
+                    homeAmount: homeAmount / 2,
+                    homeCurrency: homeCurrency,
+                    locationAmount: locationAmount.map { $0 / 2 },
+                    locationCurrency: locationCurrency
                 )
             }
         }

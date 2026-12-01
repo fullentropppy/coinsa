@@ -67,23 +67,21 @@ struct EventAnalyticsSummaryBody: View {
         NavigationLink {
             ExpenseDetailView(expense)
         } label: {
-            VStack(spacing: 14) {
-                summaryRowHeader(icon: "dollarsign", title: .analyticsSummaryLargestExpense) {
+            VStack(spacing: ViewLayout.Summary.sectionSpacing) {
+                summaryRowHeader(icon: AppSymbols.dollarsign, title: .analyticsSummaryLargestExpense) {
                     DateLabel(expense.civilDateTime)
                 }
                 HStack {
-                    VStack(alignment: .leading, spacing: 10) {
+                    VStack(alignment: .leading, spacing: ViewLayout.Row.contentSpacing) {
                         HStack {
-                            Image(systemName: expense.category.primaryIcon)
-                                .imageScale(.small)
-                                .frame(width: 20)
+                            AppIcon(expense.category.primaryIcon, style: .metadata)
+                                .frame(width: ViewLayout.Label.formIconWidth)
                             Text(expense.category.localizedResource)
                                 .font(.footnote)
                         }
                         HStack {
-                            Image(systemName: expense.subcategory.primaryIcon)
-                                .imageScale(.small)
-                                .frame(width: 20)
+                            AppIcon(expense.subcategory.primaryIcon, style: .metadata)
+                                .frame(width: ViewLayout.Label.formIconWidth)
                             Text(expense.subcategory.localizedResource)
                                 .font(.footnote)
                         }
@@ -93,9 +91,9 @@ struct EventAnalyticsSummaryBody: View {
                     Spacer()
 
                     AmountStack(
-                        baseAmount: expense.baseAmount,
-                        baseCurrency: viewModel.baseCurrency,
-                        expenseAmount: expense.amount(in: .location),
+                        homeAmount: expense.homeAmount,
+                        homeCurrency: viewModel.homeCurrency,
+                        expenseAmount: expense.amount(in: .expense),
                         expenseCurrency: expense.expenseCurrency
                     )
                 }
@@ -109,9 +107,7 @@ struct EventAnalyticsSummaryBody: View {
         @ViewBuilder content: () -> Content
     ) -> some View {
         HStack {
-            Image(systemName: icon)
-                .foregroundStyle(.secondary)
-                .frame(width: 20)
+            AppIcon(icon, style: .formLabel)
             Text(title)
             Spacer()
             content()

@@ -5,47 +5,27 @@
 //  Created by Daniil Gritsenko on 03.08.2026.
 //
 
+import SwiftData
 import SwiftUI
 
 /// Экран аналитики подкатегорий выбранной категории расходов.
-struct EventSubcategoryAnalyticsView: View {
+struct EventSubcategoryAnalyticsView: View, Equatable {
     // MARK: - Хранимые свойства
     
-    private let category: ExpenseCategory
-    private let amountMode: CategoryAmountMode
-    private let viewModel: EventAnalyticsViewModel
+    private let viewModel: EventSubcategoryAnalyticsViewModel
     private let screenContextSubtitle: String
-    
-    // MARK: - Вычисляемые свойства
-    
-    private var displayedSlicesSortedByAmount: [ExpenseSubcategoryAnalyticsSlice] {
-        viewModel.displayedSubcategorySlicesSortedByAmount(for: category)
-    }
-    
-    private var subcategoryAmountDivisor: Double {
-        switch amountMode {
-        case .total: 1
-        case .daily: max(Double(viewModel.totalDays), 1)
-        }
-    }
     
     // MARK: - Инициализация
     
-    /// Создает экран аналитики подкатегорий.
+    /// Создает экран из данных только выбранной категории.
     /// - Parameters:
-    ///   - category: Категория расходов.
-    ///   - amountMode: Режим отображения сумм.
-    ///   - data: Аналитические данные события.
+    ///   - viewModel: Отобранные траты категории и параметры отображения сумм.
     ///   - screenContextSubtitle: Подзаголовок экрана.
     init(
-        category: ExpenseCategory,
-        amountMode: CategoryAmountMode,
-        data: EventCategoryAnalyticsData,
+        viewModel: EventSubcategoryAnalyticsViewModel,
         screenContextSubtitle: String
     ) {
-        self.category = category
-        self.amountMode = amountMode
-        self.viewModel = EventAnalyticsViewModel(data: data)
+        self.viewModel = viewModel
         self.screenContextSubtitle = screenContextSubtitle
     }
     
@@ -53,70 +33,108 @@ struct EventSubcategoryAnalyticsView: View {
     
     var body: some View {
         subcategoryAnalyticsList
-            .navigationTitle(category.localizedResource)
+            .navigationTitle(viewModel.category.localizedResource)
             .navigationSubtitle(screenContextSubtitle)
             .navigationBarTitleDisplayMode(.inline)
+            .eventExpensesMap(
+                expenses: viewModel.expenses,
+                screenContextSubtitle: screenContextSubtitle,
+                navigationTitle: .analyticsExpensePlacesNavigationTitleCategory(
+                    categoryName: String(localized: viewModel.category.localizedResource)
+                )
+            )
     }
     
     // MARK: - Основной контент
     
     private var subcategoryAnalyticsList: some View {
-        List {
+        let slices = viewModel.displayedSlices
+        let expensesBySubcategory = viewModel.expensesBySubcategory
+        let showsLocationNames = viewModel.showsLocationNames
+        let screenContextSubtitle = screenContextSubtitle
+
+        return List {
             Section {
-                ForEach(displayedSlicesSortedByAmount) { slice in
-                    legendRow(for: slice)
+                EventAnalyticsExpensesHeader(summary: viewModel.expensesSummary)
+            } footer: {
+                if !viewModel.expenses.isEmpty {
+                    CountLabel.secondarySmall(viewModel.expenses.count, icon: Expense.primaryIcon)
+                        .frame(maxWidth: .infinity, alignment: .center)
+                }
+            }
+
+            Section {
+                ForEach(slices) { slice in
+                    let expenses = expensesBySubcategory[slice.subcategory] ?? []
+                    let summary = viewModel.expensesSummary(for: slice.subcategory)
+
+                    NavigationLink { [subcategory = slice.subcategory, expenses, summary, showsLocationNames, screenContextSubtitle] in
+                        EventSubcategoryExpensesView(
+                            subcategory: subcategory,
+                            expenses: expenses,
+                            summary: summary,
+                            showsLocationNames: showsLocationNames,
+                            screenContextSubtitle: screenContextSubtitle
+                        )
+                    } label: {
+                        legendRow(for: slice, slices: slices)
+                    }
                 }
             }
         }
     }
+
     
     // MARK: - Компоненты
     
-    private func legendRow(for slice: ExpenseSubcategoryAnalyticsSlice) -> some View {
+    private func legendRow(for slice: ExpenseSubcategoryAnalyticsSlice, slices: [ExpenseSubcategoryAnalyticsSlice]) -> some View {
         HStack {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: ViewLayout.Row.contentSpacing) {
                 Text(slice.subcategory.localizedResource)
-                HStack {
+                HStack(spacing: ViewLayout.Row.metadataSpacing) {
                     Image(systemName: slice.subcategory.secondaryIcon)
                         .imageScale(.small)
                         .foregroundStyle(slice.subcategory.accentColor.gradient)
-                        .frame(width: 20)
-                    Text(shareValue(for: slice).percentFormat())
-                        .font(.footnote.monospacedDigit())
-                        .foregroundStyle(.secondary)
+                        .frame(width: ViewLayout.Row.iconWidth)
+                    Text(viewModel.shareValue(for: slice, among: slices).percentFormat())
+                        .appTextStyle(.secondaryNumber)
+                       
+                    DotDivider.secondarySmall()
+                    
+                    CountLabel.secondarySmall(
+                        slice.expenseCount,
+                        icon: Expense.primaryIcon
+                    )
                 }
             }
             Spacer()
             AmountStack(
-                baseAmount: slice.baseAmount / subcategoryAmountDivisor,
-                baseCurrency: viewModel.baseCurrency,
-                expenseAmount: slice.locationAmount.map { $0 / subcategoryAmountDivisor },
+                homeAmount: slice.homeAmount,
+                homeCurrency: viewModel.homeCurrency,
+                expenseAmount: slice.locationAmount,
                 expenseCurrency: viewModel.locationCurrency
             )
         }
-    }
-
-    // MARK: - Вспомогательные методы
-    
-    private func shareValue(for slice: ExpenseSubcategoryAnalyticsSlice) -> Double {
-        viewModel.shareValue(for: slice, category: category)
     }
 }
 
 // MARK: - Превью
 
 #Preview {
-    let trip = PreviewGenerator.makeExampleTrip(includeLocations: true, includeExpenses: true)
-    let viewModel = TripDetailViewModel(trip: trip)
-    let analyticsViewModel = EventAnalyticsViewModel(data: viewModel.eventAnalyticsData)
-    let category = analyticsViewModel.displayedSlicesSortedByAmount(for: .categories).first?.category ?? .defaultValue
+    @Previewable @State var preview = ExpenseMapPreviewData(forTrip: true)
+    let analyticsViewModel = EventAnalyticsViewModel(data: preview.analyticsData)
+    let category = analyticsViewModel.displayedSlicesSortedByAmount(
+        for: .categories
+    ).first?.category ?? .defaultValue
 
     NavigationStack {
-        EventSubcategoryAnalyticsView(
-            category: category,
-            amountMode: .total,
-            data: viewModel.eventAnalyticsData,
-            screenContextSubtitle: trip.screenContextSubtitle
-        )
+        if let categoryViewModel = analyticsViewModel.subcategoryViewModels()[category] {
+            EventSubcategoryAnalyticsView(
+                viewModel: categoryViewModel,
+                screenContextSubtitle: preview.screenContextSubtitle
+            )
+        }
     }
+    .modelContainer(preview.container)
+    .environment(preview.settingsStore)
 }

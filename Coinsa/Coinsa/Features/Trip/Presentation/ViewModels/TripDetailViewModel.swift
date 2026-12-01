@@ -15,94 +15,83 @@ struct TripDetailViewModel {
     
     // MARK: - Вычисляемые свойства
     
+    var generalExpensesCount: Int {
+        trip.generalExpensesCount
+    }
+
     var showsFullHeader: Bool {
-        trip.hasLocations
+        trip.hasLocations || trip.hasGeneralExpenses || trip.generalExpensesBudget > 0
+    }
+
+    var showsAnalytics: Bool {
+        !trip.allExpenses.isEmpty
     }
     
     var eventHeaderData: EventSummaryData {
-        let budgetAmount = trip.calculateBudgetAmount(inBaseCurrency: true)
-        let expensesAmount = trip.calculateExpensesAmount(inBaseCurrency: true)
+        let budgetAmount = trip.calculateBudgetAmount()
+        let expensesAmount = trip.calculateExpensesAmount()
         
         return EventSummaryData(
             badgeProvider: Trip.self,
             dateRangeProvider: trip,
-            budgetBaseAmount: budgetAmount,
-            expensesBaseAmount: expensesAmount,
-            baseCurrency: trip.baseCurrency
+            budgetTitle: .tripSummaryBudget,
+            expensesTitle: .tripSummaryExpenses,
+            budgetHomeAmount: budgetAmount,
+            expensesHomeAmount: expensesAmount,
+            homeCurrency: trip.homeCurrency
+        )
+    }
+
+    var locationsSummaryData: EventSummaryData {
+        EventSummaryData(
+            budgetHomeAmount: trip.calculateLocationsBudgetAmount(),
+            expensesHomeAmount: trip.calculateLocationsExpensesAmount(),
+            homeCurrency: trip.homeCurrency
+        )
+    }
+
+    var locationsAnalyticsData: EventCategoryAnalyticsData {
+        EventCategoryAnalyticsData(
+            title: trip.name,
+            dateRangeProvider: trip,
+            homeCurrency: trip.homeCurrency,
+            locationCurrency: nil,
+            baseBudget: trip.calculateLocationsBudgetAmount(),
+            locationConversion: nil,
+            expensesAmountByCategory: slices(from: trip.calculateLocationsExpensesAmountByCategory(), localValues: nil),
+            expenses: trip.locationExpenses,
+            locations: trip.locations ?? []
         )
     }
 
     var eventAnalyticsData: EventCategoryAnalyticsData {
-        let baseBudget = trip.calculateBudgetAmount(inBaseCurrency: true)
-        let expensesAmountByCategory = trip.calculateExpensesAmountByCategory(inBaseCurrency: true)
-        let expenses = trip.locations?.flatMap { $0.expenses ?? [] } ?? []
+        let baseBudget = trip.calculateBudgetAmount()
+        let expensesAmountByCategory = trip.calculateExpensesAmountByCategory()
+        let expenses = trip.allExpenses
 
         return EventCategoryAnalyticsData(
+            title: trip.name,
             dateRangeProvider: trip,
-            baseCurrency: trip.baseCurrency,
+            homeCurrency: trip.homeCurrency,
             locationCurrency: nil,
             baseBudget: baseBudget,
-            locationBudget: nil,
+            locationConversion: nil,
             expensesAmountByCategory: slices(from: expensesAmountByCategory, localValues: nil),
-            expenses: expenses
+            expenses: expenses,
+            locations: trip.locations ?? []
         )
     }
     
     var groupedLocations: [(status: EventStatus, locations: [Location])] {
-        guard let locations = trip.locations else { return [] }
-        
-        let grouped = Dictionary(grouping: locations) { $0.status }
-        let statusOrder: [EventStatus] = [.ongoing, .upcoming, .completed]
-        
-        return statusOrder.compactMap { status in
-            guard var locationsForStatus = grouped[status] else { return nil }
-            
-            switch status {
-            case .ongoing:
-                locationsForStatus.sort {
-                    if $0.startPlainDate != $1.startPlainDate {
-                        return $0.startPlainDate > $1.startPlainDate
-                    }
-                    if $0.totalDays != $1.totalDays {
-                        return $0.totalDays < $1.totalDays
-                    }
-                    if $0.endPlainDate != $1.endPlainDate {
-                        return $0.endPlainDate < $1.endPlainDate
-                    }
-                    return $0.updatedAt > $1.updatedAt
-                }
-                
-            case .upcoming:
-                locationsForStatus.sort {
-                    if $0.startPlainDate != $1.startPlainDate {
-                        return $0.startPlainDate < $1.startPlainDate
-                    }
-                    if $0.totalDays != $1.totalDays {
-                        return $0.totalDays < $1.totalDays
-                    }
-                    if $0.endPlainDate != $1.endPlainDate {
-                        return $0.endPlainDate < $1.endPlainDate
-                    }
-                    return $0.updatedAt > $1.updatedAt
-                }
-                
-            case .completed:
-                locationsForStatus.sort {
-                    if $0.startPlainDate != $1.startPlainDate {
-                        return $0.startPlainDate < $1.startPlainDate
-                    }
-                    if $0.totalDays != $1.totalDays {
-                        return $0.totalDays < $1.totalDays
-                    }
-                    if $0.endPlainDate != $1.endPlainDate {
-                        return $0.endPlainDate < $1.endPlainDate
-                    }
-                    return $0.updatedAt > $1.updatedAt
-                }
-            }
-            
-            return (status, locationsForStatus)
-        }
+        LocationGrouping.grouped(trip.locations ?? [])
+    }
+
+    // MARK: - Методы
+
+    /// Проверяет наличие текущих или предстоящих локаций, доступных для обновления курсов.
+    /// - Parameter day: Гражданский день, относительно которого проверяются локации.
+    func canRefreshRates(on day: PlainDate) -> Bool {
+        !LocationExchangeRateUpdate.availableLocations(in: trip, on: day).isEmpty
     }
 
     // MARK: - Приватные методы
@@ -114,7 +103,7 @@ struct TripDetailViewModel {
         ExpenseCategory.allCases.map { category in
             ExpenseAnalyticsSlice(
                 category: category,
-                baseAmount: baseValues[category] ?? 0,
+                homeAmount: baseValues[category] ?? 0,
                 locationAmount: localValues?[category]
             )
         }

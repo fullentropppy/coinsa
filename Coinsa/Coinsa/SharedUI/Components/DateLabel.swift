@@ -129,20 +129,21 @@ extension DateLabel {
         withTime showsTime: Bool = true,
         using calendar: Calendar = .current
     ) -> some View {
-        DateLabel(date, withTime: showsTime, using: calendar, font: .footnote, color: .secondary)
+        DateLabel(date, withTime: showsTime, using: calendar, font: AppTextStyle.secondaryFootnote.font, color: AppTextStyle.secondaryFootnote.color)
     }
     
     /// Вторичная компактная метка для одной календарной даты без привязки к часовому поясу.
     /// - Parameters:
     ///   - date: Отображаемая дата.
     ///   - showsTime: Отображать время. По умолчанию `true`.
+    ///   - calendar: Параметр не используется: календарные компоненты форматируются в UTC.
     /// - Returns: Метка с мелким шрифтом и вторичным цветом.
     static func secondarySmall(
         _ date: CivilDateTime,
         withTime showsTime: Bool = true,
         using calendar: Calendar = .current
     ) -> some View {
-        DateLabel(date, withTime: showsTime, font: .footnote, color: .secondary)
+        DateLabel(date, withTime: showsTime, font: AppTextStyle.secondaryFootnote.font, color: AppTextStyle.secondaryFootnote.color)
     }
     
     /// Вторичная компактная метка для диапазона дат.
@@ -158,7 +159,7 @@ extension DateLabel {
         withTime showsTime: Bool = false,
         using calendar: Calendar = .current
     ) -> some View {
-        DateLabel(from: startDate, to: endDate, withTime: showsTime, using: calendar, font: .footnote, color: .secondary)
+        DateLabel(from: startDate, to: endDate, withTime: showsTime, using: calendar, font: AppTextStyle.secondaryFootnote.font, color: AppTextStyle.secondaryFootnote.color)
     }
     
     /// Вторичная компактная метка для диапазона календарных дат без привязки к часовому поясу.
@@ -166,6 +167,7 @@ extension DateLabel {
     ///   - startDate: Начальная дата диапазона.
     ///   - endDate: Конечная дата диапазона.
     ///   - showsTime: Отображать время. По умолчанию `false`.
+    ///   - calendar: Параметр не используется: календарные компоненты форматируются в UTC.
     /// - Returns: Метка с мелким шрифтом и вторичным цветом.
     static func secondarySmall(
         from startDate: PlainDate,
@@ -173,7 +175,7 @@ extension DateLabel {
         withTime showsTime: Bool = false,
         using calendar: Calendar = .current
     ) -> some View {
-        DateLabel(from: startDate, to: endDate, withTime: showsTime, font: .footnote, color: .secondary)
+        DateLabel(from: startDate, to: endDate, withTime: showsTime, font: AppTextStyle.secondaryFootnote.font, color: AppTextStyle.secondaryFootnote.color)
     }
 }
 

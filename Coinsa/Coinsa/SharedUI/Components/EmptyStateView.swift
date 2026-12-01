@@ -86,12 +86,19 @@ struct EmptyStateView: View {
 
 // MARK: - Превью
 
-#Preview {
+#Preview("With Action") {
     EmptyStateView(
         icon: Trip.primaryIcon,
         title: .tripEmptyStateTitle,
         description: .tripEmptyStateDescription(currentYear: DateDisplayFormatter.formatYear(.now)),
         buttonLabel: .tripAdd,
         action: {}
+    )
+}
+
+#Preview("Title Only") {
+    EmptyStateView(
+        icon: AppSymbols.map,
+        title: .analyticsExpensePlacesEmptyStateTitle
     )
 }

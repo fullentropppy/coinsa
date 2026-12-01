@@ -7,56 +7,110 @@
 
 import SwiftUI
 import SwiftData
+import UIKit
 
-/// Экран "Сегодня" для отображения данных по текущему дню.
+/// Экран «Сегодня», обновляющий календарный контекст при смене дня и возвращении в приложение.
 struct TodayView: View {
     // MARK: - Окружение
-    
-    @Environment(\.modelContext) private var context
-    @Environment(AppSettingsStore.self) private var settingsStore
-    @Environment(\.haptics) private var haptics
-    @Environment(\.colorScheme) private var colorScheme
-    
+
+    @Environment(\.scenePhase) private var scenePhase
+
     // MARK: - Состояние
 
-    @State private var viewModel: TodayViewModel
-    @State private var deletionHandler = DeletionHandler<Expense>()
-    @State private var selectedQuickCategory: ExpenseCategory?
-    @State private var expenseToEdit: Expense?
-    @State private var selectedLocationID: UUID?
+    @State private var currentDate = Date.now
 
+    private let allowsAutomaticRateRequests: Bool
+
+    // MARK: - Инициализация
+
+    /// Создает экран дня с возможностью отключить автоматическую загрузку курсов в превью.
+    /// - Parameter allowsAutomaticRateRequests: Разрешать автоматические запросы справочного курса.
+    init(allowsAutomaticRateRequests: Bool = true) {
+        self.allowsAutomaticRateRequests = allowsAutomaticRateRequests
+    }
+
+    // MARK: - Тело View
+
+    var body: some View {
+        NavigationStack {
+            TodayContentView(date: currentDate, allowsAutomaticRateRequests: allowsAutomaticRateRequests)
+        }
+        .onAppear {
+            currentDate = .now
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active {
+                currentDate = .now
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in
+            currentDate = .now
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
+            currentDate = .now
+        }
+    }
+}
+
+/// Содержимое дня с выборкой актуальных локаций и единым набором вычисленных данных.
+private struct TodayContentView: View {
+    // MARK: - Константы
+
+    /// Отступы заголовков секций с обнуленными стандартными отступами строк списка.
+    private enum Layout {
+        /// Боковые отступы заголовка от границ списка.
+        static let sectionHeaderHorizontalInset: CGFloat = 16
+        /// Вертикальные отступы заголовка секции.
+        static let sectionHeaderVerticalInset: CGFloat = 8
+    }
+
+    // MARK: - Окружение
+
+    @Environment(\.modelContext) private var context
+    @Environment(AppSettingsStore.self) private var settingsStore
+
+    // MARK: - Состояние
+
+    @State private var viewModel = TodayViewModel()
+    @State private var deletionHandler = DeletionHandler<Expense>()
+    @State private var isShowingDeletionError = false
+    @State private var selectedQuickExpense: QuickExpenseSelection?
+    @State private var expenseToEdit: Expense?
+    @State private var locationToShow: Location?
+    @State private var locationForDayAnalytics: Location?
     @Query private var currentLocations: [Location]
-    
-    // MARK: - Инфраструктура
+
+    private let date: Date
+    private let day: PlainDate
+    private let allowsAutomaticRateRequests: Bool
+
+    private var selectedLocation: Location? {
+        viewModel.selectedLocation(in: currentLocations, preferredID: settingsStore.selectedLocationID)
+    }
+
+    private var rateRefreshKey: TodayRateRefreshKey? {
+        selectedLocation.map { TodayRateRefreshKey(location: $0, day: day) }
+    }
 
     private var repository: ExpenseRepository {
         ExpenseRepository(context: context)
     }
 
-    // MARK: - Визуальный стиль
-    
-    private var daySegmentColors: [Color] {
-        DaySegment.from(date: .now).colors
-    }
-    
-    private var listRowBackgroundMaterial: Material {
-        colorScheme == .light ? .regularMaterial : .thinMaterial
-    }
-    
     // MARK: - Инициализация
-    
-    init() {
-        let viewModel = TodayViewModel(
-            currentLocations: [],
-            selectedLocationID: nil
-        )
-        _viewModel = State(initialValue: viewModel)
-        
-        let today = PlainDate.today.storedDate
-        
+
+    /// Создает содержимое и выборку локаций для календарного дня устройства.
+    /// - Parameters:
+    ///   - date: Фактический момент, из которого в текущем часовом поясе определяются день выборки и подзаголовок.
+    ///   - allowsAutomaticRateRequests: Разрешать автоматические запросы справочного курса.
+    init(date: Date, allowsAutomaticRateRequests: Bool) {
+        self.date = date
+        self.allowsAutomaticRateRequests = allowsAutomaticRateRequests
+        let day = PlainDate(date, using: .current)
+        self.day = day
+        let storedDay = day.storedDate
         _currentLocations = Query(
             filter: #Predicate<Location> { location in
-                location.storedStartDate <= today && location.storedEndDate >= today
+                location.storedStartDate <= storedDay && location.storedEndDate >= storedDay
             },
             sort: \.storedEndDate,
             order: .forward
@@ -66,121 +120,111 @@ struct TodayView: View {
     // MARK: - Тело View
 
     var body: some View {
-        NavigationStack {
-            todayForm
-                .navigationTitle(viewModel.navigationTitle)
-                .navigationSubtitle(viewModel.navigationSubtitle)
-                .navigationBarTitleDisplayMode(.large)
-                .onAppear {
-                    syncViewModelContext()
-                    updateSelectedLocationIfNeeded()
-                }
-                .onChange(of: selectedLocationID) { _, _ in
-                    updateSelectedLocationIfNeeded()
-                }
-                .task(id: viewModel.rateRefreshKey) {
-                    viewModel.loadInitialRateIfNeeded()
-                }
-        }
-    }
-
-    // MARK: - Основной контент
-
-    private var todayForm: some View {
         ZStack {
-            LinearGradient(colors: daySegmentColors, startPoint: .top, endPoint: .bottom)
-                .ignoresSafeArea()
-            
+            DaySegmentBackground(daySegment: .from(date: .now))
             Group {
-                if let selectedLocation = viewModel.selectedLocation {
+                if let selectedLocation {
                     locationContent(location: selectedLocation)
-                        .sheet(item: $selectedQuickCategory) { selectedCategory in
-                            ExpenseEditView(
+                        .sheet(item: $selectedQuickExpense) { selection in
+                            ExpenseEditorView(
                                 forCreateWith: selectedLocation,
-                                preselectedCategory: selectedCategory,
+                                preselectedCategory: selection.category,
+                                preselectedSubcategory: selection.subcategory,
                                 preselectedPaymentMethod: settingsStore.selectedPaymentMethod
                             )
                         }
                         .sheet(item: $expenseToEdit) { expense in
-                            ExpenseEditView(forEdit: expense)
+                            ExpenseEditorView(forEdit: expense)
                         }
                         .deleteConfirmationAlert(
                             isPresented: $deletionHandler.isShowingDeleteConfirmation,
                             title: .expenseDeleteTitle,
                             message: .expenseDeleteMessage,
                             onConfirm: { confirmDelete() },
-                            onCancel: { cancelDelete() }
+                            onCancel: { deletionHandler.cancel() }
                         )
                 } else {
-                    emptyCurrentLocationContent
+                    EmptyStateView(
+                        icon: Location.primaryIcon,
+                        title: .todayEmptyStateTitle,
+                        description: .todayEmptyStateDescription
+                    )
                 }
             }
             .scrollContentBackground(.hidden)
         }
-    }
-    
-    private var emptyCurrentLocationContent: some View {
-        EmptyStateView(
-            icon: Location.primaryIcon,
-            title: .todayEmptyStateTitle,
-            description: .todayEmptyStateDescription
+        .notificationAlert(
+            isPresented: $isShowingDeletionError,
+            title: .expenseStorageErrorTitle,
+            message: .expenseStorageErrorDeleteMessage,
+            isError: true
         )
+        .navigationTitle(viewModel.navigationTitle(for: selectedLocation, locationsCount: currentLocations.count))
+        .navigationSubtitle(DateDisplayFormatter.format(date, showsTime: false, showsWeekday: true).capitalized)
+        .navigationBarTitleDisplayMode(.large)
+        .navigationDestination(item: $locationToShow) { location in
+            LocationDetailView(location)
+        }
+        .navigationDestination(item: $locationForDayAnalytics) { [day] location in
+            AnalyticsDestinationView { [location, day] in
+                EventDayExpensesView(
+                    date: day,
+                    data: LocationDetailViewModel(location: location).eventAnalyticsData,
+                    screenContextSubtitle: location.screenContextSubtitle
+                )
+            }
+        }
+        .onChange(of: currentLocations.map(\.id), initial: true) { _, _ in
+            updateSelectedLocationIfNeeded()
+        }
+        .task(id: rateRefreshKey) {
+            guard allowsAutomaticRateRequests else { return }
+            await viewModel.refreshRate(for: rateRefreshKey)
+        }
     }
-    
+
+    // MARK: - Основной контент
+
     private func locationContent(location: Location) -> some View {
-        List {
-            locationSection(location: location)
-            quickExpenseSection
-            todayExpensesSection
-        }
-    }
-
-    // MARK: - Секции
-
-    private func locationSection(location: Location) -> some View {
-        Section {
-            VStack(spacing: 14) {
-                locationPickerContent(location: location)
-                locationSummaryContent(location: location)
-            }
-            contextContent(location: location)
-        }
-        .listRowBackground(
-            RoundedRectangle(cornerRadius: 0).fill(listRowBackgroundMaterial)
+        let summary = TodaySummaryCalculator.calculate(
+            for: location,
+            on: day,
+            showsLocationBudgetOnOverspend: settingsStore.showsLocationBudgetOnOverspend,
+            overspendThreshold: settingsStore.todayBudgetOverspendThreshold
         )
-    }
-    
-    private var quickExpenseSection: some View {
-        Section {
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 10)], spacing: 10) {
-                ForEach(ExpenseCategory.allCases, id: \.id) { category in
-                    quickExpenseButton(category: category)
-                }
+        let rateKey = TodayRateRefreshKey(location: location, day: day)
+
+        return List {
+            TodayLocationSummaryView(
+                location: location,
+                locations: currentLocations,
+                selectedLocationID: selectedLocationBinding(location: location),
+                summary: summary.data,
+                rateLocationToHome: viewModel.rateLocationToHome(for: location, key: rateKey),
+                hasDayExpenses: summary.expenses.contains { $0.location === location },
+                onShowLocation: { locationToShow = location },
+                onShowAnalytics: { locationForDayAnalytics = location }
+            )
+            TodayQuickExpensesView(subcategories: summary.quickExpenseSubcategories) { category, subcategory in
+                selectedQuickExpense = QuickExpenseSelection(category: category, subcategory: subcategory)
             }
-            .padding(4)
-        } header: {
-            Text(.todayQuickExpense)
-                .listRowInsets(EdgeInsets())
-                .padding(.horizontal, 16)
-                .padding(.vertical, 8)
+            todayExpensesSection(expenses: summary.expenses)
         }
-        .listRowBackground(Color.clear)
-        .listRowInsets(EdgeInsets())
     }
-    
+
     @ViewBuilder
-    private var todayExpensesSection: some View {
-        if viewModel.hasTodayExpenses {
+    private func todayExpensesSection(expenses: [Expense]) -> some View {
+        if !expenses.isEmpty {
             Section {
-                ForEach(viewModel.todayExpenses) { expense in
+                ForEach(expenses) { expense in
                     NavigationLink {
                         ExpenseDetailView(expense)
                     } label: {
-                        ExpenseRowView(expense)
+                        ExpenseRowView(expense, showsDailySpendingExclusion: true)
                     }
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                         SwipeActions(
-                            onDelete: { requestDelete(for: [expense]) },
+                            onDelete: { deletionHandler.request(for: [expense]) },
                             onEdit: { expenseToEdit = expense }
                         )
                     }
@@ -188,183 +232,79 @@ struct TodayView: View {
             } header: {
                 Text(.todayExpenses)
                     .listRowInsets(EdgeInsets())
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 8)
+                    .padding(.horizontal, Layout.sectionHeaderHorizontalInset)
+                    .padding(.vertical, Layout.sectionHeaderVerticalInset)
             }
             .listRowBackground(
-                RoundedRectangle(cornerRadius: 0).fill(listRowBackgroundMaterial)
+                RoundedRectangle(cornerRadius: 0)
+                    .fill(.regularMaterial)
             )
         }
     }
 
-    // MARK: - Компоненты
-    
-    @ViewBuilder
-    private func locationPickerContent(location: Location) -> some View {
-        if viewModel.hasMultipleLocations {
-            Picker(selection: selectedLocationBinding(location: location)) {
-                ForEach(viewModel.currentLocations) { currentLocation in
-                    Text(currentLocation.name)
-                        .tag(currentLocation.id)
-                }
-            } label: {
-                EmptyView()
-            }
-            .onChange(of: selectedLocationBinding(location: location).wrappedValue) {
-                haptics.trigger(.tap)
-            }
-            .pickerStyle(.segmented)
-        }
-    }
-    
-    private func locationSummaryContent(location: Location) -> some View {
-        EventSummaryView(
-            data: viewModel.eventSummaryData(for: location),
-            showsHeader: false,
-            showsBudgetIfZero: location.hasBudget
-        )
-    }
-    
-    private func contextContent(location: Location) -> some View {
-        NavigationLink {
-            LocationDetailView(location)
-        } label: {
-            HStack(alignment: .center) {
-                if viewModel.isHomeLocation {
-                    Text("\(location.name) • \(location.trip?.name ?? "")")
-                        .font(.subheadline)
-                } else {
-                    exchangeRatesContent(location: location)
-                }
-                Spacer()
-                Image(systemName: Location.primaryIcon)
-                    .imageScale(.small)
-                    .font(.subheadline.weight(.semibold))
-                    
-            }
-            .foregroundStyle(.secondary)
-        }
-    }
-    
-    private func exchangeRatesContent(location: Location) -> some View {
-        HStack {
-            Image(systemName: "arrow.left.arrow.right")
-                .imageScale(.small)
-                .font(.subheadline.weight(.semibold))
-            
-            VStack(alignment: .leading) {
-                Text(
-                    .todayExchangeRate(
-                        currencyCode1: location.locationCurrencyCode,
-                        rate1To2: viewModel.rateLocationToBase.numberFormat(fractionLength: 4),
-                        currencyCode2: location.trip?.baseCurrencyCode ?? "")
-                )
-                Text(
-                    .todayExchangeRate(
-                        currencyCode1: location.trip?.baseCurrencyCode ?? "",
-                        rate1To2: viewModel.rateBaseToLocal.numberFormat(fractionLength: 4),
-                        currencyCode2: location.locationCurrencyCode)
-                )
-            }
-            .font(.caption)
-        }
-    }
-    
-    private func quickExpenseButton(category: ExpenseCategory) -> some View {
-        Button {
-            haptics.trigger(.add)
-            selectedQuickCategory = category
-        } label: {
-            HStack(alignment: .center) {
-                Image(systemName: category.primaryIcon)
-                    .frame(width: 20, height: 20)
-                    .foregroundStyle(category.accentColor)
-                    .shadow(color: category.accentColor, radius: 12)
-                Text(category.localizedResource)
-            }
-            .font(.subheadline.weight(.medium))
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .clipShape(RoundedRectangle(cornerRadius: 14))
-        .buttonStyle(.glass)
-        .buttonBorderShape(.roundedRectangle(radius: 14))
-        .foregroundStyle(Color.primary)
-    }
-    
-    // MARK: - Биндинги
+    // MARK: - Биндинги и действия
 
     private func selectedLocationBinding(location: Location) -> Binding<UUID> {
         Binding(
-            get: { viewModel.selectedLocation?.id ?? location.id },
-            set: { selectedID in
-                selectedLocationID = selectedID
-                settingsStore.selectedLocationID = selectedID
-            }
-        )
-    }
-
-    // MARK: - Действия
-
-    private func syncViewModelContext(selectedLocationID: UUID? = nil) {
-        viewModel.updateContext(
-            currentLocations: currentLocations,
-            selectedLocationID: selectedLocationID ?? self.selectedLocationID
+            get: { selectedLocation?.id ?? location.id },
+            set: { settingsStore.selectedLocationID = $0 }
         )
     }
 
     private func updateSelectedLocationIfNeeded() {
-        let validID = viewModel.validSelectedLocationID(
-            from: selectedLocationID ?? settingsStore.selectedLocationID
-        )
-        selectedLocationID = validID
-        settingsStore.selectedLocationID = validID
-        syncViewModelContext(selectedLocationID: validID)
-    }
-    
-    private func requestDelete(for expenses: [Expense]) {
-        deletionHandler.request(for: expenses)
-    }
-
-    private func confirmDelete() {
-        withAnimation {
-            deletionHandler.confirm { repository.delete($0) }
+        let validID = selectedLocation?.id
+        if settingsStore.selectedLocationID != validID {
+            settingsStore.selectedLocationID = validID
         }
     }
 
-    private func cancelDelete() {
-        deletionHandler.cancel()
+    private func confirmDelete() {
+        do {
+            try withAnimation {
+                try repository.delete(deletionHandler.itemsPendingDeletion)
+            }
+            deletionHandler.cancel()
+        } catch {
+            isShowingDeletionError = true
+        }
     }
+}
+
+// MARK: - Внутренние типы
+
+private struct QuickExpenseSelection: Identifiable {
+    let category: ExpenseCategory
+    var subcategory: ExpenseSubcategory?
+
+    var id: String { subcategory?.rawValue ?? category.rawValue }
 }
 
 // MARK: - Превью
 
-private extension TodayView {
-    static func makePreview(withLocation: Bool, withExpenses: Bool) -> some View {
-        var builder = PreviewBuilder.builder()
-        if withLocation {
-            builder = builder.withScenario(.southKorea).withExpenses(withExpenses)
-        } else {
-            builder = builder.withTrips(false)
-        }
-        let container = builder.buildContainer()
-        let settingsStore = AppSettingsStore()
-
-        return TodayView()
-            .modelContainer(container)
-            .environment(settingsStore)
-    }
-}
-
 #Preview("With Locations") {
-    TodayView.makePreview(withLocation: true, withExpenses: true)
+    @Previewable @State var preview = PreviewEnvironment(
+        trips: PreviewBuilder.builder().withScenario(.balkans).buildData()
+    )
+
+    TodayView(allowsAutomaticRateRequests: false)
+        .modelContainer(preview.container)
+        .environment(preview.settingsStore)
 }
 
 #Preview("Without Expenses") {
-    TodayView.makePreview(withLocation: true, withExpenses: false)
+    @Previewable @State var preview = PreviewEnvironment(
+        trips: PreviewBuilder.builder().withScenario(.balkans).withExpenses(false).buildData()
+    )
+
+    TodayView(allowsAutomaticRateRequests: false)
+        .modelContainer(preview.container)
+        .environment(preview.settingsStore)
 }
 
 #Preview("Empty") {
-    TodayView.makePreview(withLocation: false, withExpenses: false)
+    @Previewable @State var preview = PreviewEnvironment()
+
+    TodayView(allowsAutomaticRateRequests: false)
+        .modelContainer(preview.container)
+        .environment(preview.settingsStore)
 }

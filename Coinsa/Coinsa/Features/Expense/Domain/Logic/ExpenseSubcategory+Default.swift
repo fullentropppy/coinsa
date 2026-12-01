@@ -6,7 +6,10 @@
 //
 
 extension ExpenseSubcategory {
-    /// Подкатегория траты по умолчанию (прочее).
+    // MARK: - Методы
+
+    /// Возвращает подкатегорию по умолчанию для выбранной категории.
+    /// - Parameter category: Категория, определяющая начальную подкатегорию.
     static func defaultValue(with category: ExpenseCategory = .miscellaneous) -> ExpenseSubcategory {
         switch category {
         case .food: .otherFood
@@ -20,6 +23,7 @@ extension ExpenseSubcategory {
     }
     
     /// Сырое значение подкатегории по умолчанию.
+    /// - Parameter category: Категория, для которой требуется код подкатегории по умолчанию.
     static func defaultCode(with category: ExpenseCategory = .miscellaneous) -> String {
         defaultValue(with: category).rawValue
     }

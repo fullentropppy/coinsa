@@ -10,63 +10,31 @@ import Foundation
 extension Trip {
     // MARK: - Плановая сумма
     
-    /// Рассчитывает общую плановую сумму по всем локациям поездки.
-    /// - Parameters:
-    ///   - inBaseCurrency: Если `true`, сумма возвращается в основной валюте, иначе в локальной.
-    ///   - asDailyAverage: Если `true`, возвращает среднюю сумму в день.
-    ///   - calendar: Календарь для вычислений. По умолчанию `.current`.
-    /// - Returns: Плановая сумма.
-    func calculateBudgetAmount(
-        inBaseCurrency: Bool = true,
-        asDailyAverage: Bool = false,
-        using calendar: Calendar = .utc
-    ) -> Double {
-        locations?.reduce(0) {
-            $0 + $1.calculateBudgetAmount(
-                in: inBaseCurrency ? CurrencyContext.base : CurrencyContext.location,
-                asDailyAverage: asDailyAverage,
-                calendar: calendar
-            )
-        } ?? 0
+    /// Рассчитывает полный бюджет поездки в домашней валюте.
+    /// - Returns: Бюджеты локаций и общих трат без смешения локальных валют.
+    func calculateBudgetAmount() -> Double {
+        generalExpensesBudget + calculateLocationsBudgetAmount()
     }
-    
+
     // MARK: - Фактическая сумма
     
-    /// Рассчитывает общую фактическую сумму по всем локациям поездки.
-    /// - Parameters:
-    ///   - inBaseCurrency: Если `true`, сумма возвращается в основной валюте, иначе в локальной.
-    ///   - withinDateRange: Опциональный диапазон дат для фильтрации.
-    /// - Returns: Фактическая сумма.
-    func calculateExpensesAmount(
-        inBaseCurrency: Bool = true,
-        withinDateRange: ClosedRange<Date>? = nil
-    ) -> Double {
-        locations?.reduce(0) {
-            $0 + $1.calculateExpensesAmount(
-                in: inBaseCurrency ? CurrencyContext.base : CurrencyContext.location,
-                withinDateRange: withinDateRange
-            )
-        } ?? 0
+    /// Рассчитывает все траты поездки в домашней валюте, включая общие траты.
+    /// - Parameter targetRange: Включенный диапазон гражданских дат или nil для всей истории.
+    /// - Returns: Фактическая сумма с однократным учетом каждой траты.
+    func calculateExpensesAmount(withinDateRange targetRange: ClosedRange<Date>? = nil) -> Double {
+        allExpenses.reduce(0) { result, expense in
+            guard targetRange.map({ $0.contains(expense.civilDateTime.storedDate) }) != false else { return result }
+            return result + expense.amount(in: .home)
+        }
     }
-    
-    /// Рассчитывает фактические суммы по категориям для всех локаций поездки.
-    /// - Parameters:
-    ///   - inBaseCurrency: Если `true`, суммы возвращаются в основной валюте, иначе в локальной.
-    ///   - withinDateRange: Опциональный диапазон дат для фильтрации.
-    /// - Returns: Словарь из категорий и сумм.
-    func calculateExpensesAmountByCategory(
-        inBaseCurrency: Bool = true,
-        withinDateRange: ClosedRange<Date>? = nil
-    ) -> [ExpenseCategory: Double] {
-        locations?.reduce(into: [:]) { result, location in
-            let locationValues = location.calculateExpensesAmountByCategory(
-                in: inBaseCurrency ? CurrencyContext.base : CurrencyContext.location,
-                withinDateRange: withinDateRange
-            )
-            
-            for (category, amount) in locationValues {
-                result[category, default: 0] += amount
-            }
-        } ?? [:]
+
+    /// Рассчитывает суммы всех трат поездки по категориям в домашней валюте.
+    /// - Parameter targetRange: Включенный диапазон гражданских дат или nil для всей истории.
+    /// - Returns: Словарь категорий и сумм, согласованный с полным итогом поездки.
+    func calculateExpensesAmountByCategory(withinDateRange targetRange: ClosedRange<Date>? = nil) -> [ExpenseCategory: Double] {
+        allExpenses.reduce(into: [:]) { result, expense in
+            guard targetRange.map({ $0.contains(expense.civilDateTime.storedDate) }) != false else { return }
+            result[expense.category, default: 0] += expense.amount(in: .home)
+        }
     }
 }

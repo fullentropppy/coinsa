@@ -53,15 +53,26 @@ struct SettingsDebugSectionView: View {
     
     private var settingsDebugSection: some View {
         Section {
-            Button(.debugLoad) {
+            Button {
                 requestLoadDemoData()
+            } label: {
+                HStack {
+                    Image(systemName: AppSymbols.squareAndArrowDown)
+                        .padding(.bottom, ViewLayout.Label.arrowIconBottomInset)
+                    Text(.debugLoad)
+                }
             }
-            Button(.debugDelete, role: .destructive) {
+            Button(role: .destructive) {
                 requestDeleteAllData()
+            } label: {
+                HStack {
+                    Image(systemName: AppSymbols.trash)
+                    Text(.debugDelete)
+                }
             }
         } header: {
             HStack {
-                Image(systemName: "wrench.and.screwdriver.fill")
+                Image(systemName: AppSymbols.wrenchAndScrewdriverFill)
                 Text(.settingsDebug)
             }
         }
@@ -96,6 +107,8 @@ struct SettingsDebugSectionView: View {
         pendingAction = .deleteAllData
     }
 
+    /// Выполняет выбранную операцию демоданных и показывает результат или ошибку после сброса подтверждения.
+    /// - Parameter action: Операция загрузки примеров или удаления данных.
     private func perform(_ action: DebugAction) {
         pendingAction = nil
 
@@ -103,10 +116,10 @@ struct SettingsDebugSectionView: View {
             switch action {
             case .loadDemoData:
                 try demoDataService.loadDemoData()
-                resultMessage = .debugLoadResult
+                resultMessage = .debugLoadSuccessMessage
             case .deleteAllData:
                 try demoDataService.deleteAllData()
-                resultMessage = .debugDeleteResult
+                resultMessage = .debugDeleteSuccessMessage
             }
         } catch {
             resultMessage = .errorMessage(errorDescription: error.localizedDescription)
@@ -155,7 +168,7 @@ private enum DebugAction: String, Identifiable {
 // MARK: - Превью
 
 #Preview {
-    let container = PreviewBuilder.builder().withLocations(false).buildContainer()
+    @Previewable @State var container = PreviewBuilder.builder().withLocations(false).buildContainer()
     let demoDataService = DemoDataService(context: container.mainContext)
     
     Form {

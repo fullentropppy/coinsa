@@ -5,6 +5,7 @@
 //  Created by Daniil Gritsenko on 24.04.2026.
 //
 
+import SwiftData
 import SwiftUI
 
 /// Экран аналитики события с сводными данными и графиками.
@@ -20,6 +21,7 @@ struct EventAnalyticsView: View {
     // MARK: - Хранимые свойства
 
     private let viewModel: EventAnalyticsViewModel
+    private let navigationTitle: LocalizedStringResource
     private let screenContextSubtitle: String
 
     // MARK: - Инициализация
@@ -27,9 +29,11 @@ struct EventAnalyticsView: View {
     /// Создает экран аналитики.
     /// - Parameters:
     ///   - data: Аналитические данные события.
+    ///   - navigationTitle: Локализованный заголовок для контекста аналитики.
     ///   - screenContextSubtitle: Подзаголовок экрана.
-    init(data: EventCategoryAnalyticsData, screenContextSubtitle: String) {
+    init(data: EventCategoryAnalyticsData, navigationTitle: LocalizedStringResource, screenContextSubtitle: String) {
         self.viewModel = EventAnalyticsViewModel(data: data)
+        self.navigationTitle = navigationTitle
         self.screenContextSubtitle = screenContextSubtitle
     }
 
@@ -37,9 +41,13 @@ struct EventAnalyticsView: View {
 
     var body: some View {
         eventAnalyticsList
-            .navigationTitle(.analytics)
+            .navigationTitle(navigationTitle)
             .navigationSubtitle(screenContextSubtitle)
             .navigationBarTitleDisplayMode(.inline)
+            .eventExpensesMap(
+                expenses: viewModel.data.expenses,
+                screenContextSubtitle: screenContextSubtitle
+            )
     }
 
     // MARK: - Основной контент
@@ -61,19 +69,24 @@ struct EventAnalyticsView: View {
         case .summary:
             EventAnalyticsSummaryBody(viewModel: viewModel)
         case .days:
-            EventAnalyticsDaysBody(viewModel: viewModel)
+            EventAnalyticsDaysBody(
+                viewModel: viewModel,
+                screenContextSubtitle: screenContextSubtitle
+            )
         case .categories:
             EventAnalyticsCategoriesBody(
                 viewModel: viewModel,
                 screenContextSubtitle: screenContextSubtitle
             )
+        case .locations:
+            EventAnalyticsLocationsBody(viewModel: viewModel)
         }
     }
 
     private var emptyAnalyticsContent: some View {
         EmptyStateView(
-            icon: "chart.xyaxis.line",
-            title: .analyticsEmptyState
+            icon: AppSymbols.chartXyaxisLine,
+            title: .analyticsEmptyStateTitle
         )
         .listRowBackground(Color.clear)
     }
@@ -82,7 +95,7 @@ struct EventAnalyticsView: View {
 
     private var metricHeader: some View {
         Section {
-            VStack(spacing: 14) {
+            VStack(spacing: ViewLayout.Summary.sectionSpacing) {
                 Picker(selection: $selectedMetric) {
                     ForEach(EventAnalyticsMetric.allCases) { metric in
                         if viewModel.hasAnalytics(for: metric) {
@@ -113,44 +126,41 @@ struct EventAnalyticsView: View {
         case .days:
             EventAnalyticsDaysHeader(viewModel: viewModel)
         case .categories:
-            EventAnalyticsCategoriesHeader(viewModel: viewModel)
+            EventAnalyticsExpensesHeader(viewModel: viewModel)
+        case .locations:
+            EventAnalyticsExpensesHeader(viewModel: viewModel, excludesGeneralExpenses: true)
         }
     }
 }
 
 // MARK: - Превью
 
-extension EventAnalyticsView {
-    fileprivate static func makePreview(forTrip: Bool, includeExpenses: Bool) -> some View {
-        let screenContextSubtitle: String
-        let analyticsData: EventCategoryAnalyticsData
-
-        if forTrip {
-            let trip = PreviewGenerator.makeExampleTrip(includeLocations: true, includeExpenses: includeExpenses)
-            let viewModel = TripDetailViewModel(trip: trip)
-            screenContextSubtitle = trip.screenContextSubtitle
-            analyticsData = viewModel.eventAnalyticsData
-        } else {
-            let location = PreviewGenerator.makeExampleLocation(includeExpenses: includeExpenses)
-            let viewModel = LocationDetailViewModel(location: location)
-            screenContextSubtitle = location.screenContextSubtitle
-            analyticsData = viewModel.eventAnalyticsData
-        }
-
-        return NavigationStack {
-            EventAnalyticsView(data: analyticsData, screenContextSubtitle: screenContextSubtitle)
-        }
-    }
-}
-
 #Preview("For Trip") {
-    EventAnalyticsView.makePreview(forTrip: true, includeExpenses: true)
+    @Previewable @State var preview = ExpenseMapPreviewData(forTrip: true)
+
+    NavigationStack {
+        EventAnalyticsView(data: preview.analyticsData, navigationTitle: .analyticsNavigationTitleTrip, screenContextSubtitle: preview.screenContextSubtitle)
+    }
+    .modelContainer(preview.container)
+    .environment(preview.settingsStore)
 }
 
 #Preview("For Location") {
-    EventAnalyticsView.makePreview(forTrip: false, includeExpenses: true)
+    @Previewable @State var preview = ExpenseMapPreviewData()
+
+    NavigationStack {
+        EventAnalyticsView(data: preview.analyticsData, navigationTitle: .analyticsNavigationTitleLocation, screenContextSubtitle: preview.screenContextSubtitle)
+    }
+    .modelContainer(preview.container)
+    .environment(preview.settingsStore)
 }
 
 #Preview("Empty") {
-    EventAnalyticsView.makePreview(forTrip: false, includeExpenses: false)
+    @Previewable @State var preview = ExpenseMapPreviewData(includeExpenses: false)
+
+    NavigationStack {
+        EventAnalyticsView(data: preview.analyticsData, navigationTitle: .analyticsNavigationTitleLocation, screenContextSubtitle: preview.screenContextSubtitle)
+    }
+    .modelContainer(preview.container)
+    .environment(preview.settingsStore)
 }

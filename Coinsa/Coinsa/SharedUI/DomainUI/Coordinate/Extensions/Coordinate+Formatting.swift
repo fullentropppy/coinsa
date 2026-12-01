@@ -8,6 +8,8 @@
 import Foundation
 
 extension Coordinate {
+    // MARK: - Свойства
+
     /// Форматированное описание координат для отображения.
     /// Формат: `"широта, долгота ± точность м"` или `"широта, долгота"` если точность неизвестна.
     var formattedDescription: String {
@@ -18,7 +20,9 @@ extension Coordinate {
         )
 
         if let horizontalAccuracy {
-            return coordinateText + String(format: " ± %.0f m", horizontalAccuracy)
+            return coordinateText + String(localized: .coordinateAccuracy(
+                accuracy: horizontalAccuracy.numberFormat(fractionLength: 0)
+            ))
         } else {
             return coordinateText
         }

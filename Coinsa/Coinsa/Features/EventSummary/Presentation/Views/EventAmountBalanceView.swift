@@ -10,38 +10,40 @@ import SwiftUI
 /// Представление баланса с прогресс-баром.
 struct EventAmountBalanceView: View {
     // MARK: - Хранимые свойства
+
+    @Environment(\.locale) private var locale
     
-    private let budgetBaseAmount: Double
-    private let baseAmountBalance: Double
-    private let baseCurrency: Currency
+    private let budgetHomeAmount: Double
+    private let homeAmountBalance: Double
+    private let homeCurrency: Currency
     private let locationAmountBalance: Double?
     private let locationCurrency: Currency?
     
     // MARK: - Вычисляемые свойства
     
     private var progress: Double {
-        budgetBaseAmount > 0 ? baseAmountBalance / budgetBaseAmount : 0
+        budgetHomeAmount > 0 ? homeAmountBalance / budgetHomeAmount : 0
     }
     
     // MARK: - Инициализация
     
     /// Создает представление баланса.
     /// - Parameters:
-    ///   - budgetBaseAmount: Плановая сумма.
-    ///   - baseAmountBalance: Остаток в основной валюте.
-    ///   - baseCurrency: Основная валюта.
+    ///   - budgetHomeAmount: Cумма бюджета в доманей валюте.
+    ///   - homeAmountBalance: Остаток в домашней валюте.
+    ///   - homeCurrency: Домашняя валюта.
     ///   - locationAmountBalance: Остаток в валюте локации (опционально).
     ///   - locationCurrency: Валюта локации (опционально).
     init(
-        budgetBaseAmount: Double,
-        baseAmountBalance: Double,
-        baseCurrency: Currency,
+        budgetHomeAmount: Double,
+        homeAmountBalance: Double,
+        homeCurrency: Currency,
         locationAmountBalance: Double? = nil,
         locationCurrency: Currency? = nil
     ) {
-        self.budgetBaseAmount = budgetBaseAmount
-        self.baseAmountBalance = baseAmountBalance
-        self.baseCurrency = baseCurrency
+        self.budgetHomeAmount = budgetHomeAmount
+        self.homeAmountBalance = homeAmountBalance
+        self.homeCurrency = homeCurrency
         self.locationAmountBalance = locationAmountBalance
         self.locationCurrency = locationCurrency
     }
@@ -50,41 +52,55 @@ struct EventAmountBalanceView: View {
     
     var body: some View {
         VStack(alignment: .leading) {
-            ProgressBar(currentValue: baseAmountBalance, maxValue: budgetBaseAmount, style: .positive)
-            HStack {
-                Text(.amountBalancePercentage(balancePercent: progress.percentFormat()))
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                Spacer()
-                differenceInfo
+            ProgressBar(currentValue: homeAmountBalance, maxValue: budgetHomeAmount, style: .positive)
+            ViewThatFits(in: .horizontal) {
+                balanceRow(usesCompactFormatting: false)
+                balanceRow(usesCompactFormatting: true)
             }
+            .appTextStyle(.secondaryFootnote)
+            .lineLimit(1)
+            .minimumScaleFactor(ViewLayout.Label.minimumAmountScaleFactor)
         }
     }
     
     // MARK: - Компоненты
     
-    private var differenceInfo: some View {
-        Group {
-            if let locationAmountBalance, let locationCurrency {
-                Text(
-                    .amountDuo(
-                        locationAmountBalance: locationAmountBalance.numberFormat(),
-                        locationCurrencyCode: locationCurrency.code,
-                        baseAmountBalance: baseAmountBalance.numberFormat(),
-                        baseCurrencyCode: baseCurrency.code
-                    )
-                )
-            } else {
-                Text(
-                    .amountMono(
-                        baseAmountBalance: baseAmountBalance.numberFormat(),
-                        baseCurrencyCode: baseCurrency.code
-                    )
-                )
-            }
+    private func balanceRow(usesCompactFormatting: Bool) -> some View {
+        HStack {
+            Text(.amountBalancePercentage(balancePercent: progress.percentFormat(locale: locale)))
+                .fixedSize(horizontal: !usesCompactFormatting, vertical: false)
+            Spacer()
+            balanceText(usesCompactFormatting: usesCompactFormatting)
+                .fixedSize(horizontal: !usesCompactFormatting, vertical: false)
         }
-        .font(.footnote)
-        .foregroundStyle(.secondary)
+    }
+
+    private func balanceText(usesCompactFormatting: Bool) -> Text {
+        if let locationAmountBalance, let locationCurrency {
+            Text(
+                .amountDuo(
+                    locationAmountBalance: formattedAmount(locationAmountBalance, usesCompactFormatting: usesCompactFormatting),
+                    locationCurrencyCode: locationCurrency.code,
+                    homeAmountBalance: formattedAmount(homeAmountBalance, usesCompactFormatting: usesCompactFormatting),
+                    homeCurrencyCode: homeCurrency.code
+                )
+            )
+        } else {
+            Text(
+                .amountMono(
+                    homeAmountBalance: formattedAmount(homeAmountBalance, usesCompactFormatting: usesCompactFormatting),
+                    homeCurrencyCode: homeCurrency.code
+                )
+            )
+        }
+    }
+
+    private func formattedAmount(_ amount: Double, usesCompactFormatting: Bool) -> String {
+        if usesCompactFormatting {
+            amount.compactNumberFormat(locale: locale)
+        } else {
+            amount.numberFormat(locale: locale)
+        }
     }
 }
 
@@ -94,42 +110,42 @@ struct EventAmountBalanceView: View {
     Form {
         Section {
             EventAmountBalanceView(
-                budgetBaseAmount: 42000,
-                baseAmountBalance: -24600,
-                baseCurrency: .defaultValue,
+                budgetHomeAmount: 42000,
+                homeAmountBalance: -24600,
+                homeCurrency: .defaultValue,
                 locationAmountBalance: -41000,
                 locationCurrency: .jpy
             )
             EventAmountBalanceView(
-                budgetBaseAmount: 42000,
-                baseAmountBalance: 0,
-                baseCurrency: .defaultValue,
+                budgetHomeAmount: 42000,
+                homeAmountBalance: 0,
+                homeCurrency: .defaultValue,
                 locationAmountBalance: 0,
                 locationCurrency: .jpy
             )
             EventAmountBalanceView(
-                budgetBaseAmount: 42000,
-                baseAmountBalance: 24600,
-                baseCurrency: .defaultValue,
+                budgetHomeAmount: 42000,
+                homeAmountBalance: 24600,
+                homeCurrency: .defaultValue,
                 locationAmountBalance: 41000,
                 locationCurrency: .jpy
             )
         }
         Section {
             EventAmountBalanceView(
-                budgetBaseAmount: 42000,
-                baseAmountBalance: -24600,
-                baseCurrency: .defaultValue
+                budgetHomeAmount: 42000,
+                homeAmountBalance: -24600,
+                homeCurrency: .defaultValue
             )
             EventAmountBalanceView(
-                budgetBaseAmount: 42000,
-                baseAmountBalance: 0,
-                baseCurrency: .defaultValue
+                budgetHomeAmount: 42000,
+                homeAmountBalance: 0,
+                homeCurrency: .defaultValue
             )
             EventAmountBalanceView(
-                budgetBaseAmount: 42000,
-                baseAmountBalance: 24600,
-                baseCurrency: .defaultValue
+                budgetHomeAmount: 42000,
+                homeAmountBalance: 24600,
+                homeCurrency: .defaultValue
             )
         }
     }

@@ -8,6 +8,8 @@
 import SwiftUI
 
 extension View {
+    // MARK: - Методы
+
     /// Добавляет алерт подтверждения отмены изменений с предустановленными текстами и тактильными откликами.
     /// - Parameters:
     ///   - isPresented: Флаг отображения алерта.
@@ -22,8 +24,9 @@ extension View {
                 isPresented: isPresented,
                 title: .discardTitle,
                 message: .discardMessage,
-                destructiveButtonTitle: .discardConfirm,
+                confirmButtonTitle: .discardConfirm,
                 onConfirm: onConfirm,
+                confirmButtonRole: .destructive,
                 hapticTypeOnConfirm: .success,
                 hapticTypeOnAppear: .warning
             )

@@ -10,13 +10,9 @@ import SwiftUI
 
 /// Тело вкладки аналитики расходов по категориям.
 struct EventAnalyticsCategoriesBody: View {
-    // MARK: - Окружение
-
-    @Environment(\.haptics) private var haptics
-
     // MARK: - Состояние
 
-    @State private var categoryAmountMode: CategoryAmountMode = .total
+    @State private var isChartVisible = false
 
     // MARK: - Хранимые свойства
 
@@ -31,13 +27,6 @@ struct EventAnalyticsCategoriesBody: View {
 
     private var displayedSlicesSortedByAmount: [ExpenseAnalyticsSlice] {
         viewModel.displayedSlicesSortedByAmount(for: .categories)
-    }
-
-    private var categoryAmountDivisor: Double {
-        switch categoryAmountMode {
-        case .total: 1
-        case .daily: max(Double(viewModel.totalDays), 1)
-        }
     }
 
     // MARK: - Инициализация
@@ -72,46 +61,38 @@ struct EventAnalyticsCategoriesBody: View {
         Section {
             Chart(displayedSlicesSortedByID, id: \.category.id) { slice in
                 SectorMark(
-                    angle: .value("", slice.baseAmount),
-                    innerRadius: 68,
-                    angularInset: 1
+                    angle: .value("", slice.homeAmount),
+                    innerRadius: .fixed(ViewLayout.AnalyticsDonutChart.innerRadius),
+                    angularInset: ViewLayout.AnalyticsDonutChart.angularInset
                 )
-                .cornerRadius(6)
+                .cornerRadius(ViewLayout.AnalyticsDonutChart.sectorCornerRadius)
                 .foregroundStyle(slice.category.accentColor.gradient)
             }
-            .frame(height: 220)
+            .frame(height: ViewLayout.AnalyticsDonutChart.height)
+            .opacity(isChartVisible ? 1 : 0)
+            .animation(.snappy, value: isChartVisible)
+            .onAppear {
+                isChartVisible = true
+            }
         }
         .listRowBackground(Color.clear)
     }
 
     private var categoriesLegendSection: some View {
-        Section {
-            if viewModel.totalDays > 1 {
-                Picker(selection: $categoryAmountMode) {
-                    ForEach(CategoryAmountMode.allCases) { mode in
-                        Text(mode.localizedResource).tag(mode)
-                    }
-                } label: {
-                    EmptyView()
-                }
-                .pickerStyle(.segmented)
-                .onChange(of: categoryAmountMode) {
-                    haptics.trigger(.tap)
-                }
-                .listRowSeparator(.hidden)
-            }
+        let categoryViewModels = viewModel.subcategoryViewModels()
+        let screenContextSubtitle = screenContextSubtitle
 
+        return Section {
             ForEach(displayedSlicesSortedByAmount) { slice in
-                if slice.baseAmount > 0 {
-                    NavigationLink {
+                if slice.homeAmount > 0, let categoryViewModel = categoryViewModels[slice.category] {
+                    NavigationLink { [categoryViewModel, screenContextSubtitle] in
                         EventSubcategoryAnalyticsView(
-                            category: slice.category,
-                            amountMode: categoryAmountMode,
-                            data: viewModel.data,
+                            viewModel: categoryViewModel,
                             screenContextSubtitle: screenContextSubtitle
                         )
+                        .equatable()
                     } label: {
-                        categoriesChartLegendRow(for: slice)
+                        categoriesChartLegendRow(for: slice, expenseCount: categoryViewModel.expenses.count)
                     }
                 }
             }
@@ -120,22 +101,28 @@ struct EventAnalyticsCategoriesBody: View {
 
     // MARK: - Компоненты
 
-    private func categoriesChartLegendRow(for slice: ExpenseAnalyticsSlice) -> some View {
+    private func categoriesChartLegendRow(for slice: ExpenseAnalyticsSlice, expenseCount: Int) -> some View {
         HStack {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: ViewLayout.Row.contentSpacing) {
                 Text(slice.category.localizedResource)
-                HStack {
+                HStack(spacing: ViewLayout.Row.metadataSpacing) {
                     slice.category.makeDot()
                     Text(shareValue(for: slice).percentFormat())
-                        .font(.footnote.monospacedDigit())
-                        .foregroundStyle(.secondary)
+                        .appTextStyle(.secondaryNumber)
+                    
+                    DotDivider.secondarySmall()
+                    
+                    CountLabel.secondarySmall(
+                        expenseCount,
+                        icon: Expense.primaryIcon
+                    )
                 }
             }
             Spacer()
             AmountStack(
-                baseAmount: slice.baseAmount / categoryAmountDivisor,
-                baseCurrency: viewModel.baseCurrency,
-                expenseAmount: slice.locationAmount.map { $0 / categoryAmountDivisor },
+                homeAmount: slice.homeAmount,
+                homeCurrency: viewModel.homeCurrency,
+                expenseAmount: slice.locationAmount,
                 expenseCurrency: viewModel.locationCurrency
             )
         }

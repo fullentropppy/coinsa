@@ -20,6 +20,7 @@ struct TripListView: View {
     @State private var deletionHandler = DeletionHandler<Trip>()
     @State private var isShowingTripCreate = false
     @State private var tripToEdit: Trip?
+    @State private var isShowingTripDeletionError = false
 
     @Query private var trips: [Trip]
     
@@ -41,14 +42,14 @@ struct TripListView: View {
                 .navigationTitle(.tripNavigationTitleList)
                 .navigationBarTitleDisplayMode(.large)
                 .sheet(isPresented: $isShowingTripCreate) {
-                    TripEditView(forCreateWith: settingsStore.baseCurrency)
+                    TripEditorView(forCreateWith: settingsStore.homeCurrency)
                 }
                 .sheet(item: $tripToEdit) { trip in
-                    TripEditView(forEdit: trip)
+                    TripEditorView(forEdit: trip)
                 }
                 .safeAreaInset(edge: .bottom) {
                     if !trips.isEmpty {
-                        PrimaryAddButton(isOnLeft: settingsStore.isAddButtonOnLeft) {
+                        PrimaryAddButton(isOnLeft: settingsStore.isFloatingButtonOnLeft) {
                             isShowingTripCreate = true
                         }
                     }
@@ -59,6 +60,12 @@ struct TripListView: View {
                     message: .tripDeleteMessage,
                     onConfirm: { confirmDelete() },
                     onCancel: { cancelDelete() }
+                )
+                .notificationAlert(
+                    isPresented: $isShowingTripDeletionError,
+                    title: .tripStorageErrorTitle,
+                    message: .tripStorageErrorDeleteMessage,
+                    isError: true
                 )
         }
     }
@@ -117,8 +124,13 @@ struct TripListView: View {
     }
 
     private func confirmDelete() {
-        withAnimation {
-            deletionHandler.confirm { repository.delete($0) }
+        do {
+            try withAnimation {
+                try repository.delete(deletionHandler.itemsPendingDeletion)
+            }
+            deletionHandler.cancel()
+        } catch {
+            isShowingTripDeletionError = true
         }
     }
 
@@ -129,26 +141,20 @@ struct TripListView: View {
 
 // MARK: - Превью
 
-private extension TripListView {
-    static func makePreview(withTrips: Bool = true) -> some View {
-        let container = PreviewBuilder.builder()
-            .withScenario(.all)
-            .withTrips(withTrips)
-            .withExpenses(false)
-            .buildContainer()
-        
-        let settingsStore = AppSettingsStore()
-        
-        return TripListView()
-            .modelContainer(container)
-            .environment(settingsStore)
-    }
-}
-
 #Preview("With Trips") {
-    TripListView.makePreview(withTrips: true)
+    @Previewable @State var preview = PreviewEnvironment(
+        trips: PreviewBuilder.builder().withScenario(.all).withExpenses(false).buildData()
+    )
+
+    TripListView()
+        .modelContainer(preview.container)
+        .environment(preview.settingsStore)
 }
 
 #Preview("Without Trips") {
-    TripListView.makePreview(withTrips: false)
+    @Previewable @State var preview = PreviewEnvironment()
+
+    TripListView()
+        .modelContainer(preview.container)
+        .environment(preview.settingsStore)
 }

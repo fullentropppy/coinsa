@@ -13,15 +13,17 @@ enum RootTab: Hashable {
     
     case today
     case trips
+    case converter
     case settings
     
     // MARK: - Свойства
     
     var icon: String {
         switch self {
-        case .today: "\(Date().day).calendar"
+        case .today: AppSymbols.calendarDay(Date().day)
         case .trips: Trip.primaryIcon
-        case .settings: "gearshape.fill"
+        case .converter: AppSymbols.arrowLeftArrowRightCircleFill
+        case .settings: AppSymbols.gearshapeFill
         }
     }
     
@@ -29,6 +31,7 @@ enum RootTab: Hashable {
         switch self {
         case .today: .tabToday
         case .trips: .tabTrips
+        case .converter: .tabConverter
         case .settings: .tabSettings
         }
     }

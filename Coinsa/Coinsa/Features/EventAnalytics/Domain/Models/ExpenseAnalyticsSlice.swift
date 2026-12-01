@@ -7,9 +7,13 @@
 
 /// Срез аналитических данных для одной категории расходов.
 struct ExpenseAnalyticsSlice: Identifiable {
+    // MARK: - Хранимые свойства
+
     let category: ExpenseCategory
-    let baseAmount: Double
+    let homeAmount: Double
     let locationAmount: Double?
     
+    // MARK: - Вычисляемые свойства
+
     var id: String { category.id }
 }

@@ -24,11 +24,9 @@ struct InputCurrencySwitchButton: View {
             haptics.trigger(.tap)
             action()
         } label: {
-            Image(systemName: "arrow.left.arrow.right")
-                .imageScale(.small)
-                .fontWeight(.semibold)
+            AppIcon(AppSymbols.arrowLeftArrowRight)
         }
-        .frame(width: 16)
+        .frame(width: ViewLayout.Label.inputAccessoryWidth)
         .buttonStyle(.borderless)
         .foregroundStyle(.accent)
     }

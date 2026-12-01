@@ -135,11 +135,6 @@ extension Date {
     
     // MARK: - Приватные методы
     
-    /// Извлекает числовое значение указанного компонента из даты.
-    /// - Parameters:
-    ///   - component: Компонент для извлечения.
-    ///   - calendar: Календарь для вычислений. По умолчанию `.current`.
-    /// - Returns: Значение компонента.
     private func component(_ component: Calendar.Component, using calendar: Calendar = .current) -> Int {
         calendar.component(component, from: self)
     }

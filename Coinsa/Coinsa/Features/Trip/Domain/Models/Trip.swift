@@ -25,13 +25,21 @@ class Trip: DateRangeProviding {
     /// Дата окончания поездки в формате хранения.
     var storedEndDate: Date = Date()
     
-    /// Трехбуквенный код ISO 4217 основной валюты в которой записываются все суммы.
+    /// Трехбуквенный код ISO 4217 домашней валюты в которой записываются все суммы.
+    /// TODO: baseCurrencyCode - legacy название, поменять на homeCurrencyCode.
     var baseCurrencyCode: String = ""
 
     /// Список локаций поездки.
     /// При удалении поездки все связанные локации удаляются.
     @Relationship(deleteRule: .cascade, inverse: \Location.trip)
     var locations: [Location]?
+
+    /// Бюджет общих трат в домашней валюте поездки.
+    var generalExpensesBudget: Double = 0
+
+    /// Общие траты поездки, каскадно удаляемые вместе с ней.
+    @Relationship(deleteRule: .cascade, inverse: \Expense.trip)
+    var generalExpenses: [Expense]?
     
     /// Дата создания записи.
     var createdAt: Date = Date()
@@ -47,8 +55,9 @@ class Trip: DateRangeProviding {
     ///   - name: Название поездки.
     ///   - startDate: Дата начала.
     ///   - endDate: Дата окончания.
-    ///   - baseCurrencyCode: Код основной валюты.
+    ///   - homeCurrencyCode: Код домашней валюты.
     ///   - locations: Список локаций.
+    ///   - generalExpensesBudget: Бюджет общих трат в домашней валюте; по умолчанию ноль.
     ///   - createdAt: Дата создания.
     ///   - updatedAt: Дата обновления.
     init(
@@ -56,8 +65,9 @@ class Trip: DateRangeProviding {
         name: String,
         startDate: Date,
         endDate: Date,
-        baseCurrencyCode: String,
+        homeCurrencyCode: String,
         locations: [Location],
+        generalExpensesBudget: Double = 0,
         createdAt: Date,
         updatedAt: Date
     ) {
@@ -68,7 +78,8 @@ class Trip: DateRangeProviding {
         self.name = name
         self.storedStartDate = startDate
         self.storedEndDate = endDate
-        self.baseCurrencyCode = baseCurrencyCode
+        self.baseCurrencyCode = homeCurrencyCode
         self.locations = locations
+        self.generalExpensesBudget = generalExpensesBudget
     }
 }

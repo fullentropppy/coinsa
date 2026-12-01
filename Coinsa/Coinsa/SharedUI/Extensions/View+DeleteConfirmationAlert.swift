@@ -8,6 +8,8 @@
 import SwiftUI
 
 extension View {
+    // MARK: - Методы
+
     /// Добавляет алерт подтверждения удаления с предустановленным стилем и тактильными откликами.
     /// - Parameters:
     ///   - isPresented: Флаг отображения алерта.
@@ -28,8 +30,9 @@ extension View {
                 isPresented: isPresented,
                 title: title,
                 message: message,
-                destructiveButtonTitle: .delete,
+                confirmButtonTitle: .delete,
                 onConfirm: onConfirm,
+                confirmButtonRole: .destructive,
                 hapticTypeOnConfirm: .success,
                 onCancel: onCancel,
                 hapticTypeOnAppear: .warning

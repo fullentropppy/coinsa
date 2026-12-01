@@ -13,12 +13,16 @@ struct EventSummaryData {
     
     let badgeProvider: TypeBadgeProviding.Type?
     let dateRangeProvider: DateRangeProviding?
-    let budgetBaseAmount: Double
-    let expensesBaseAmount: Double
-    let baseCurrency: Currency
+    let budgetTitle: LocalizedStringResource
+    let expensesTitle: LocalizedStringResource
+    let budgetHomeAmount: Double
+    let expensesHomeAmount: Double
+    let homeCurrency: Currency
     let budgetLocationAmount: Double?
     let expensesLocationAmount: Double?
     let locationCurrency: Currency?
+    let homeAmountBalance: Double
+    let locationAmountBalance: Double?
     
     // MARK: - Инициализация
     
@@ -26,29 +30,47 @@ struct EventSummaryData {
     /// - Parameters:
     ///   - badgeProvider: Провайдер бейджа (опционально).
     ///   - dateRangeProvider: Провайдер диапазона дат (опционально).
-    ///   - budgetBaseAmount: Cумма бюджета в основной валюте.
-    ///   - expensesBaseAmount: Сумма трат в основной валюте.
-    ///   - baseCurrency: Основная валюта.
+    ///   - budgetTitle: Заголовок бюджета. По умолчанию «Бюджет».
+    ///   - expensesTitle: Заголовок суммы трат. По умолчанию «Траты».
+    ///   - budgetHomeAmount: Cумма бюджета в домашней валюте.
+    ///   - expensesHomeAmount: Сумма трат в домашней валюте.
+    ///   - homeCurrency: Домашняя валюта.
     ///   - budgetLocationAmount: Сумма бюджета в валюте локации (опционально).
     ///   - expensesLocationAmount: Сумма трат в валюте локации (опционально).
     ///   - locationCurrency: Валюта локации (опционально).
+    ///   - homeAmountBalance: Остаток в домашней валюте; по умолчанию бюджет минус отображаемые расходы.
+    ///   - locationAmountBalance: Остаток в валюте локации; по умолчанию бюджет минус отображаемые расходы.
     init(
         badgeProvider: TypeBadgeProviding.Type? = nil,
         dateRangeProvider: DateRangeProviding? = nil,
-        budgetBaseAmount: Double,
-        expensesBaseAmount: Double,
-        baseCurrency: Currency,
+        budgetTitle: LocalizedStringResource = .amountBudget,
+        expensesTitle: LocalizedStringResource = .amountExpenses,
+        budgetHomeAmount: Double,
+        expensesHomeAmount: Double,
+        homeCurrency: Currency,
         budgetLocationAmount: Double? = nil,
         expensesLocationAmount: Double? = nil,
-        locationCurrency: Currency? = nil
+        locationCurrency: Currency? = nil,
+        homeAmountBalance: Double? = nil,
+        locationAmountBalance: Double? = nil
     ) {
         self.badgeProvider = badgeProvider
         self.dateRangeProvider = dateRangeProvider
-        self.budgetBaseAmount = budgetBaseAmount
-        self.expensesBaseAmount = expensesBaseAmount
-        self.baseCurrency = baseCurrency
+        self.budgetTitle = budgetTitle
+        self.expensesTitle = expensesTitle
+        self.budgetHomeAmount = budgetHomeAmount
+        self.expensesHomeAmount = expensesHomeAmount
+        self.homeCurrency = homeCurrency
         self.budgetLocationAmount = budgetLocationAmount
         self.expensesLocationAmount = expensesLocationAmount
         self.locationCurrency = locationCurrency
+        self.homeAmountBalance = homeAmountBalance ?? (budgetHomeAmount - expensesHomeAmount)
+        if let locationAmountBalance {
+            self.locationAmountBalance = locationAmountBalance
+        } else if let budgetLocationAmount, let expensesLocationAmount {
+            self.locationAmountBalance = budgetLocationAmount - expensesLocationAmount
+        } else {
+            self.locationAmountBalance = nil
+        }
     }
 }

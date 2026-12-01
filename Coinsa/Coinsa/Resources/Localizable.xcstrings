@@ -4,11 +4,22 @@
     "" : {
       "shouldTranslate" : false
     },
-    "%@ • %@" : {
+    "%@ (%@)" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
+            "value" : "%1$@ (%2$@)"
+          }
+        }
+      },
+      "shouldTranslate" : false
+    },
+    "%@ • %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "%1$@ • %2$@"
           }
         },
@@ -16,6 +27,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ • %2$@"
+          }
+        }
+      }
+    },
+    "•" : {
+      "shouldTranslate" : false
+    },
+    "add" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить"
           }
         }
       }
@@ -88,19 +119,36 @@
         }
       }
     },
+    "amount.budget.location" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Location budget"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бюджет локации"
+          }
+        }
+      }
+    },
     "amount.duo" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$(locationAmountBalance)@ %2$(locationCurrencyCode)@ • %3$(baseAmountBalance)@ %4$(baseCurrencyCode)@"
+            "value" : "%1$(locationAmountBalance)@ %2$(locationCurrencyCode)@ • %3$(homeAmountBalance)@ %4$(homeCurrencyCode)@"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$(locationAmountBalance)@ %2$(locationCurrencyCode)@ • %3$(baseAmountBalance)@ %4$(baseCurrencyCode)@"
+            "value" : "%1$(locationAmountBalance)@ %2$(locationCurrencyCode)@ • %3$(homeAmountBalance)@ %4$(homeCurrencyCode)@"
           }
         }
       }
@@ -139,23 +187,6 @@
         }
       }
     },
-    "amount.expenses.dailyAverage" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Daily average"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Среднее"
-          }
-        }
-      }
-    },
     "amount.expenses.dailyMax" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -179,13 +210,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$(baseAmountBalance)@ %2$(baseCurrencyCode)@"
+            "value" : "%1$(homeAmountBalance)@ %2$(homeCurrencyCode)@"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$(baseAmountBalance)@ %2$(baseCurrencyCode)@"
+            "value" : "%1$(homeAmountBalance)@ %2$(homeCurrencyCode)@"
           }
         }
       }
@@ -207,6 +238,57 @@
         }
       }
     },
+    "analytics.amount.expenses.daily" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expenses per day"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Траты в день"
+          }
+        }
+      }
+    },
+    "analytics.amount.expenses.half" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Half"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Половина"
+          }
+        }
+      }
+    },
+    "analytics.amount.expenses.total" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Total"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Всего"
+          }
+        }
+      }
+    },
     "analytics.categories" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -220,40 +302,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Категории"
-          }
-        }
-      }
-    },
-    "analytics.category.amount.daily" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Per day"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "В день"
-          }
-        }
-      }
-    },
-    "analytics.category.amount.total" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Total"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Всего"
           }
         }
       }
@@ -275,19 +323,189 @@
         }
       }
     },
-    "analytics.emptyState" : {
+    "analytics.days.chart.hiddenDays" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No Data"
+            "value" : "%1$(count)lld d"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$(count)lld дн."
+          }
+        }
+      }
+    },
+    "analytics.emptyState.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No data"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Нет данных"
+          }
+        }
+      }
+    },
+    "analytics.expensePlaces" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expense places"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Места трат"
+          }
+        }
+      }
+    },
+    "analytics.expensePlaces.emptyState.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No expenses with a specified location"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет трат с указанным местом"
+          }
+        }
+      }
+    },
+    "analytics.expensePlaces.navigationTitle.category" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expense places: %1$(categoryName)@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Места трат: %1$(categoryName)@"
+          }
+        }
+      }
+    },
+    "analytics.expensePlaces.navigationTitle.subcategory" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expense places: %1$(subcategoryName)@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Места трат: %1$(subcategoryName)@"
+          }
+        }
+      }
+    },
+    "analytics.locations" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Locations"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Локации"
+          }
+        }
+      }
+    },
+    "analytics.navigationTitle.generalExpenses" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "General expense analytics"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Аналитика общих трат"
+          }
+        }
+      }
+    },
+    "analytics.navigationTitle.location" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Location analytics"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Аналитика локации"
+          }
+        }
+      }
+    },
+    "analytics.navigationTitle.locations" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Location expenses analytics"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Аналитика локаций"
+          }
+        }
+      }
+    },
+    "analytics.navigationTitle.trip" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trip analytics"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Аналитика поездки"
           }
         }
       }
@@ -349,13 +567,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Largest expense"
+            "value" : "Largest"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Самая крупная"
+            "value" : "Крупнейшая"
           }
         }
       }
@@ -372,7 +590,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Пик"
+            "value" : "Пиковое время"
           }
         }
       }
@@ -479,6 +697,57 @@
         }
       }
     },
+    "appUpdate.available.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %1$(newVersion)@ (%2$(newBuild)@) is available,\ncurrent version %3$(currentVersion)@ (%4$(currentBuild)@).\n\nTo update the app and view the list of changes, go to TestFlight."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доступна версия %1$(newVersion)@ (%2$(newBuild)@),\nтекущая версия %3$(currentVersion)@ (%4$(currentBuild)@).\n\nДля обновления приложения и просмотра списка изменений перейдите в TestFlight."
+          }
+        }
+      }
+    },
+    "appUpdate.available.messageWithNotes" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %1$(newVersion)@ (%2$(newBuild)@) is available,\ncurrent version %3$(currentVersion)@ (%4$(currentBuild)@).\n\n%5$(releaseNotes)@\n\nTo update the app and view the full list of changes, go to TestFlight."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доступна версия %1$(newVersion)@ (%2$(newBuild)@),\nтекущая версия %3$(currentVersion)@ (%4$(currentBuild)@).\n\n%5$(releaseNotes)@\n\nДля обновления приложения и просмотра полного списка изменений перейдите в TestFlight."
+          }
+        }
+      }
+    },
+    "appUpdate.available.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update available"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доступно обновление"
+          }
+        }
+      }
+    },
     "cancel" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -496,6 +765,40 @@
         }
       }
     },
+    "clear" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Очистить"
+          }
+        }
+      }
+    },
+    "close" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закрыть"
+          }
+        }
+      }
+    },
     "confirmation" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -509,6 +812,91 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Подтверждение"
+          }
+        }
+      }
+    },
+    "converter.fromCurrency" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Из"
+          }
+        }
+      }
+    },
+    "converter.navigationTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Converter"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Конвертер"
+          }
+        }
+      }
+    },
+    "converter.recent" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recent"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Недавние"
+          }
+        }
+      }
+    },
+    "converter.toCurrency" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В"
+          }
+        }
+      }
+    },
+    "coordinate.accuracy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " ± %1$(accuracy)@ m"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " ± %(accuracy)@ м"
           }
         }
       }
@@ -598,19 +986,19 @@
         }
       }
     },
-    "currency.name.bgn" : {
+    "currency.name.bam" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bulgarian Lev"
+            "value" : "Bosnian Mark"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Болгарский лев"
+            "value" : "Боснийская марка"
           }
         }
       }
@@ -662,6 +1050,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Канадский доллар"
+          }
+        }
+      }
+    },
+    "currency.name.chf" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swiss Franc"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Швейцарский франк"
           }
         }
       }
@@ -819,23 +1224,6 @@
         }
       }
     },
-    "currency.name.hrk" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Croatian Kuna"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Хорватская куна"
-          }
-        }
-      }
-    },
     "currency.name.huf" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -904,6 +1292,40 @@
         }
       }
     },
+    "currency.name.isk" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Icelandic Krona"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Исландская крона"
+          }
+        }
+      }
+    },
+    "currency.name.jod" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jordanian Dinar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Иорданский динар"
+          }
+        }
+      }
+    },
     "currency.name.jpy" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -921,6 +1343,40 @@
         }
       }
     },
+    "currency.name.kes" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kenyan Shilling"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кенийский шиллинг"
+          }
+        }
+      }
+    },
+    "currency.name.kgs" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kyrgyzstani Som"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Киргизский сом"
+          }
+        }
+      }
+    },
     "currency.name.khr" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -933,7 +1389,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Камбоджийски риель"
+            "value" : "Камбоджийский риель"
           }
         }
       }
@@ -989,6 +1445,23 @@
         }
       }
     },
+    "currency.name.lkr" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sri Lankan Rupee"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Шри-ланкийская рупия"
+          }
+        }
+      }
+    },
     "currency.name.mad" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1019,6 +1492,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Патака Макао"
+          }
+        }
+      }
+    },
+    "currency.name.mur" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mauritian Rupee"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Маврикийская рупия"
+          }
+        }
+      }
+    },
+    "currency.name.mvr" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maldivian Rufiyaa"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мальдивская руфия"
           }
         }
       }
@@ -1074,6 +1581,57 @@
         }
       }
     },
+    "currency.name.nzd" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Zealand Dollar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новозеландский доллар"
+          }
+        }
+      }
+    },
+    "currency.name.omr" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omani Rial"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оманский риал"
+          }
+        }
+      }
+    },
+    "currency.name.pen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peruvian sol"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перуанский соль"
+          }
+        }
+      }
+    },
     "currency.name.php" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1125,6 +1683,40 @@
         }
       }
     },
+    "currency.name.ron" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Romanian Leu"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Румынский лей"
+          }
+        }
+      }
+    },
+    "currency.name.rsd" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serbian Dinar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сербский динар"
+          }
+        }
+      }
+    },
     "currency.name.rub" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1155,6 +1747,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Саудовский риял"
+          }
+        }
+      }
+    },
+    "currency.name.scr" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seychellois Rupee"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сейшельская рупия"
           }
         }
       }
@@ -1210,6 +1819,40 @@
         }
       }
     },
+    "currency.name.tjs" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tajikistani Somoni"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Таджикский сомони"
+          }
+        }
+      }
+    },
+    "currency.name.tnd" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tunisian Dinar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тунисский динар"
+          }
+        }
+      }
+    },
     "currency.name.try" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1233,13 +1876,47 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "New Taiwan Dollar"
+            "value" : "Taiwan Dollar"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Нов. тайваньский доллар"
+            "value" : "Тайваньский доллар"
+          }
+        }
+      }
+    },
+    "currency.name.tzs" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tanzanian Shilling"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Танзанийский шиллинг"
+          }
+        }
+      }
+    },
+    "currency.name.uah" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukrainian Hryvnia"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Украинская гривна"
           }
         }
       }
@@ -1312,6 +1989,635 @@
         }
       }
     },
+    "dataTransfer.error.changed.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The data changed while you were reviewing the import. Review the updated summary and confirm the import again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Данные изменились во время проверки импорта. Проверьте обновленную сводку и подтвердите импорт еще раз."
+          }
+        }
+      }
+    },
+    "dataTransfer.error.currency.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file conflicts with the currencies of existing trips or locations. No changes were saved. Choose another file."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Валюты в файле конфликтуют с валютами существующих поездок или локаций. Изменения не сохранены. Выберите другой файл."
+          }
+        }
+      }
+    },
+    "dataTransfer.error.duplicate.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The data contains duplicate record identifiers. No changes were saved. Choose another file or try again after iCloud sync completes."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Данные содержат повторяющиеся идентификаторы записей. Изменения не сохранены. Выберите другой файл или повторите попытку после завершения синхронизации iCloud."
+          }
+        }
+      }
+    },
+    "dataTransfer.error.export.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t save the export file. Check that the destination is available and try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить файл экспорта. Проверьте доступность места сохранения и повторите попытку."
+          }
+        }
+      }
+    },
+    "dataTransfer.error.file.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file does not contain valid Coinsa data. Check the file contents or choose another file."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл не содержит корректных данных Coinsa. Проверьте содержимое файла или выберите другой."
+          }
+        }
+      }
+    },
+    "dataTransfer.error.localChanges.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There are unsaved changes in the app. Finish saving them and try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В приложении есть несохраненные изменения. Завершите их сохранение и повторите попытку."
+          }
+        }
+      }
+    },
+    "dataTransfer.error.read.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t read the file. Check that it is available and try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось прочитать файл. Проверьте его доступность и повторите попытку."
+          }
+        }
+      }
+    },
+    "dataTransfer.error.relationships.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some records have missing or conflicting parent trips or locations. No changes were saved. Choose another file or try again later."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У некоторых записей отсутствуют или не совпадают родительские поездки или локации. Изменения не сохранены. Выберите другой файл или повторите попытку позже."
+          }
+        }
+      }
+    },
+    "dataTransfer.error.save.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t save the imported data. No changes were saved. Try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить импортируемые данные. Изменения не сохранены. Повторите попытку."
+          }
+        }
+      }
+    },
+    "dataTransfer.error.size.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file exceeds the 20 MB limit. Choose a smaller file."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл превышает ограничение 20 МБ. Выберите файл меньшего размера."
+          }
+        }
+      }
+    },
+    "dataTransfer.error.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t transfer data"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось перенести данные"
+          }
+        }
+      }
+    },
+    "dataTransfer.error.values.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The data contains invalid or unsupported values. No changes were saved. Check the source data or choose another file."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Данные содержат некорректные или неподдерживаемые значения. Изменения не сохранены. Проверьте исходные данные или выберите другой файл."
+          }
+        }
+      }
+    },
+    "dataTransfer.error.version.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file version is not supported. Choose a file with a supported format version."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта версия формата файла не поддерживается. Выберите файл с поддерживаемой версией формата."
+          }
+        }
+      }
+    },
+    "dataTransfer.export" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export data"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Экспортировать данные"
+          }
+        }
+      }
+    },
+    "dataTransfer.export.emptyState.description" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a trip to export your data."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавьте поездку, чтобы экспортировать данные."
+          }
+        }
+      }
+    },
+    "dataTransfer.export.emptyState.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No data to export"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет данных для экспорта"
+          }
+        }
+      }
+    },
+    "dataTransfer.export.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export all trips, locations, and expenses to a file. App settings are not included. The file is not encrypted and may contain expense locations and comments."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Экспортировать все поездки, локации и траты в файл. Настройки приложения не включаются. Файл не зашифрован и может содержать места трат и комментарии."
+          }
+        }
+      }
+    },
+    "dataTransfer.export.success.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All trips, locations, and expenses have been saved to a file."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Все поездки, локации и траты сохранены в файл."
+          }
+        }
+      }
+    },
+    "dataTransfer.export.success.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export complete"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Экспорт завершен"
+          }
+        }
+      }
+    },
+    "dataTransfer.import" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import data"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Импортировать данные"
+          }
+        }
+      }
+    },
+    "dataTransfer.import.emptyState.description" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file contains no records that can be added or updated."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В файле нет записей, которые можно добавить или обновить."
+          }
+        }
+      }
+    },
+    "dataTransfer.import.emptyState.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No changes to import"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Импорт не требуется"
+          }
+        }
+      }
+    },
+    "dataTransfer.import.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import trips, locations, and expenses from a file. A summary of changes will appear before saving."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Импортировать поездки, локации и траты из файла. Перед сохранением появится сводка изменений."
+          }
+        }
+      }
+    },
+    "dataTransfer.navigationTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import and export"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Импорт и экспорт"
+          }
+        }
+      }
+    },
+    "dataTransfer.preview.additions" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Will be added"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Будут добавлены"
+          }
+        }
+      }
+    },
+    "dataTransfer.preview.expenses" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expenses"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Траты"
+          }
+        }
+      }
+    },
+    "dataTransfer.preview.exportedAt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exported"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дата экспорта"
+          }
+        }
+      }
+    },
+    "dataTransfer.preview.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review the summary of changes. Once you confirm, the data will be saved and synced through iCloud."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверьте сводку изменений. После подтверждения данные будут сохранены и синхронизированы через iCloud."
+          }
+        }
+      }
+    },
+    "dataTransfer.preview.locations" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Locations"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Локации"
+          }
+        }
+      }
+    },
+    "dataTransfer.preview.navigationTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data import"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Импорт данных"
+          }
+        }
+      }
+    },
+    "dataTransfer.preview.older" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Older versions skipped"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Старых версий пропущено"
+          }
+        }
+      }
+    },
+    "dataTransfer.preview.trips" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trips"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поездки"
+          }
+        }
+      }
+    },
+    "dataTransfer.preview.unchanged" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unchanged records"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без изменений"
+          }
+        }
+      }
+    },
+    "dataTransfer.preview.updates" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Will be updated"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Будут обновлены"
+          }
+        }
+      }
+    },
+    "dataTransfer.progress" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preparing data…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подготовка данных…"
+          }
+        }
+      }
+    },
+    "dataTransfer.success.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The data has been saved."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Данные сохранены."
+          }
+        }
+      }
+    },
+    "dataTransfer.success.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import complete"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Импорт завершен"
+          }
+        }
+      }
+    },
     "daySegment.afternoon" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1329,6 +2635,40 @@
         }
       }
     },
+    "daySegment.dawn" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dawn"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рассвет"
+          }
+        }
+      }
+    },
+    "daySegment.earlyMorning" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Early morning"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Раннее утро"
+          }
+        }
+      }
+    },
     "daySegment.evening" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1342,6 +2682,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Вечер"
+          }
+        }
+      }
+    },
+    "daySegment.lateAfternoon" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Late afternoon"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вторая половина"
+          }
+        }
+      }
+    },
+    "daySegment.lateEvening" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Late evening"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поздний вечер"
           }
         }
       }
@@ -1414,7 +2788,7 @@
         }
       }
     },
-    "debug.delete.result" : {
+    "debug.delete.success.message" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -1454,7 +2828,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Load demo-data"
+            "value" : "Load demo data"
           }
         },
         "ru" : {
@@ -1499,7 +2873,7 @@
         }
       }
     },
-    "debug.load.result" : {
+    "debug.load.success.message" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -1669,7 +3043,7 @@
         }
       }
     },
-    "error.unknown" : {
+    "error.unknown.message" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -1682,6 +3056,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Неизвестная ошибка"
+          }
+        }
+      }
+    },
+    "error.unknown.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Error"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ошибка"
           }
         }
       }
@@ -1794,13 +3185,30 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Couldn't load the currency exchange rate: %1$(errorDescription)@ Please try again."
+            "value" : "Could not load the exchange rate.\nReason: %1$(errorDescription)@\nTry again."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не удалось загрузить курс валюты: %(errorDescription)@ Пожалуйста, попробуйте снова."
+            "value" : "Не удалось загрузить курс обмена.\nПричина: %(errorDescription)@\nПовторите попытку."
+          }
+        }
+      }
+    },
+    "exchangeRateLoading.error.provider.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Error fetching exchange rates from provider."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ошибка при получении курсов валют от провайдера."
           }
         }
       }
@@ -1822,19 +3230,19 @@
         }
       }
     },
-    "exchangeRateLoading.Exception" : {
+    "expense.actions" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Error fetching exchange rates from provider."
+            "value" : "Expense actions"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ошибка при получении курсов валют от провайдера."
+            "value" : "Действия с тратой"
           }
         }
       }
@@ -1845,13 +3253,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1 %1$(expenseCurrencyCode)@ = %2$(actualRateExpenseToBase)@ %3$(baseCurrencyCode)@"
+            "value" : "1 %1$(expenseCurrencyCode)@ = %2$(actualRateExpenseToHome)@ %3$(homeCurrencyCode)@"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1 %1$(expenseCurrencyCode)@ = %2$(actualRateExpenseToBase)@ %3$(baseCurrencyCode)@"
+            "value" : "1 %1$(expenseCurrencyCode)@ = %2$(actualRateExpenseToHome)@ %3$(homeCurrencyCode)@"
           }
         }
       }
@@ -1862,13 +3270,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1 %1$(expenseCurrencyCode)@ = %2$(actualRateExpenseToBase)@ %3$(baseCurrencyCode)@  • %4$(actualRateExpenseToLocation)@ %5$(locationCurrencyCode)@"
+            "value" : "1 %1$(expenseCurrencyCode)@ = %2$(actualRateExpenseToHome)@ %3$(homeCurrencyCode)@  • %4$(actualRateExpenseToLocation)@ %5$(locationCurrencyCode)@"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1 %1$(expenseCurrencyCode)@ = %2$(actualRateExpenseToBase)@ %3$(baseCurrencyCode)@  • %4$(actualRateExpenseToLocation)@ %5$(locationCurrencyCode)@"
+            "value" : "1 %1$(expenseCurrencyCode)@ = %2$(actualRateExpenseToHome)@ %3$(homeCurrencyCode)@  • %4$(actualRateExpenseToLocation)@ %5$(locationCurrencyCode)@"
           }
         }
       }
@@ -1879,7 +3287,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add Expense"
+            "value" : "Add expense"
           }
         },
         "ru" : {
@@ -1896,13 +3304,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1 %1$(expenseCurrencyCode)@ = %2$(effectiveRateExpenseToBase)@ %3$(baseCurrencyCode)@ (with adjustment %4$(exchangeAdjustment)@)"
+            "value" : "1 %1$(expenseCurrencyCode)@ = %2$(effectiveRateExpenseToHome)@ %3$(homeCurrencyCode)@ (with adjustment %4$(exchangeAdjustment)@)"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1 %1$(expenseCurrencyCode)@ = %2$(effectiveRateExpenseToBase)@ %3$(baseCurrencyCode)@ (с корректировкой %4$(exchangeAdjustment)@)"
+            "value" : "1 %1$(expenseCurrencyCode)@ = %2$(effectiveRateExpenseToHome)@ %3$(homeCurrencyCode)@ (с корректировкой %4$(exchangeAdjustment)@)"
           }
         }
       }
@@ -1913,13 +3321,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1 %1$(expenseCurrencyCode)@ = %2$(effectiveRateExpenseToBase)@ %3$(baseCurrencyCode)@  • %4$(effectiveRateExpenseToLocation)@ %5$(locationCurrencyCode)@\n(with adjustment %6$(exchangeAdjustment)@)"
+            "value" : "1 %1$(expenseCurrencyCode)@ = %2$(effectiveRateExpenseToHome)@ %3$(homeCurrencyCode)@  • %4$(effectiveRateExpenseToLocation)@ %5$(locationCurrencyCode)@\n(with adjustment %6$(exchangeAdjustment)@)"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1 %1$(expenseCurrencyCode)@ = %2$(effectiveRateExpenseToBase)@ %3$(baseCurrencyCode)@  • %4$(effectiveRateExpenseToLocation)@ %5$(locationCurrencyCode)@\n(с корректировкой %6$(exchangeAdjustment)@)"
+            "value" : "1 %1$(expenseCurrencyCode)@ = %2$(effectiveRateExpenseToHome)@ %3$(homeCurrencyCode)@  • %4$(effectiveRateExpenseToLocation)@ %5$(locationCurrencyCode)@\n(с корректировкой %6$(exchangeAdjustment)@)"
           }
         }
       }
@@ -1930,13 +3338,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adjusted exchange rate of %1$(expenseCurrencyCode)@: %2$(effectiveRateExpenseToBase)@ %3$(baseCurrencyCode)@"
+            "value" : "Adjusted exchange rate of %1$(expenseCurrencyCode)@: %2$(effectiveRateExpenseToHome)@ %3$(homeCurrencyCode)@"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Скорректированный курс %1$(expenseCurrencyCode)@: %2$(effectiveRateExpenseToBase)@ %3$(baseCurrencyCode)@"
+            "value" : "Скорректированный курс %1$(expenseCurrencyCode)@: %2$(effectiveRateExpenseToHome)@ %3$(homeCurrencyCode)@"
           }
         }
       }
@@ -1947,13 +3355,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adjusted exchange rate of %1$(expenseCurrencyCode)@:\n%2$(effectiveRateExpenseToBase)@ %3$(baseCurrencyCode)@ • %4$(effectiveRateExpenseToLocation)@ %5$(locationCurrencyCode)@"
+            "value" : "Adjusted exchange rate of %1$(expenseCurrencyCode)@:\n%2$(effectiveRateExpenseToHome)@ %3$(homeCurrencyCode)@ • %4$(effectiveRateExpenseToLocation)@ %5$(locationCurrencyCode)@"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Скорректированный курс %1$(expenseCurrencyCode)@:\n%2$(effectiveRateExpenseToBase)@ %3$(baseCurrencyCode)@ • %4$(effectiveRateExpenseToLocation)@ %5$(locationCurrencyCode)@"
+            "value" : "Скорректированный курс %1$(expenseCurrencyCode)@:\n%2$(effectiveRateExpenseToHome)@ %3$(homeCurrencyCode)@ • %4$(effectiveRateExpenseToLocation)@ %5$(locationCurrencyCode)@"
           }
         }
       }
@@ -1975,53 +3383,19 @@
         }
       }
     },
-    "expense.amount.base" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Base"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Базовая"
-          }
-        }
-      }
-    },
-    "expense.amount.local" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Local"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Локальная"
-          }
-        }
-      }
-    },
     "expense.amount.placeholder" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enter the amount"
+            "value" : "Amount"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Введите сумму"
+            "value" : "Сумма"
           }
         }
       }
@@ -2049,7 +3423,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Accommodation"
+            "value" : "Accomm"
           }
         },
         "ru" : {
@@ -2179,6 +3553,74 @@
         }
       }
     },
+    "expense.copy.action" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Копировать"
+          }
+        }
+      }
+    },
+    "expense.copy.destinationTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy to"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Куда скопировать"
+          }
+        }
+      }
+    },
+    "expense.copy.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The expense will be copied to the selected destination. The editor will open a copy for you to review and save."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Трата будет скопирована в выбранный пункт. В редакторе откроется копия, которую можно проверить и сохранить."
+          }
+        }
+      }
+    },
+    "expense.copy.navigationTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy expense"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Копирование траты"
+          }
+        }
+      }
+    },
     "expense.currency" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2192,6 +3634,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Валюта"
+          }
+        }
+      }
+    },
+    "expense.dailySpending.exclude" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exclude from daily spending"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Исключить из дневных трат"
+          }
+        }
+      }
+    },
+    "expense.dailySpending.exclude.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exclude this expense from the daily spending total on the “Today” screen. Its amount is deducted from the budget when calculating the daily limit. The expense remains fully included in location and trip totals."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не включать трату в сумму дневных трат на экране «Сегодня». Ее сумма вычитается из бюджета при расчете дневного лимита. В итогах локации и поездки трата учитывается полностью."
           }
         }
       }
@@ -2219,7 +3695,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Delete Expense"
+            "value" : "Delete expense"
           }
         },
         "ru" : {
@@ -2236,7 +3712,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This Expense will be permanently deleted."
+            "value" : "This expense will be permanently deleted."
           }
         },
         "ru" : {
@@ -2253,7 +3729,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Delete Expense?"
+            "value" : "Delete expense?"
           }
         },
         "ru" : {
@@ -2264,19 +3740,87 @@
         }
       }
     },
+    "expense.destination.locations" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Locations"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Локации"
+          }
+        }
+      }
+    },
+    "expense.editor.error.homeCurrencyChanged.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The home currency has changed. Close the expense editor and reopen it to enter the amount in the current currency."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Домашняя валюта изменилась. Закройте редактор траты и откройте его снова, чтобы ввести сумму в текущей валюте."
+          }
+        }
+      }
+    },
+    "expense.editor.unavailable.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The expense, its trip, or its location is unavailable. Close the editor and try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Трата, ее поездка или локация недоступны. Закройте редактор и повторите попытку."
+          }
+        }
+      }
+    },
+    "expense.editor.unavailable.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data unavailable"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Данные недоступны"
+          }
+        }
+      }
+    },
     "expense.emptyState.description" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add your first Expense\nto get started."
+            "value" : "Add your first expense."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Добавьте первую трату,\nчтобы начать."
+            "value" : "Добавьте первую трату."
           }
         }
       }
@@ -2287,7 +3831,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No Expenses yet"
+            "value" : "No expenses yet"
           }
         },
         "ru" : {
@@ -2321,13 +3865,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exchange rate of %1$(locationCurrencyCode)@"
+            "value" : "EXR of %1$(expenseCurrencyCode)@"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Курс обмена %(locationCurrencyCode)@"
+            "value" : "Курс обмена %(expenseCurrencyCode)@"
           }
         }
       }
@@ -2349,13 +3893,149 @@
         }
       }
     },
+    "expense.move.action" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перенести"
+          }
+        }
+      }
+    },
+    "expense.move.destinationTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move to"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Куда перенести"
+          }
+        }
+      }
+    },
+    "expense.move.error.changed.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The expense or its currency has changed. Close this window, reopen it, and try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Трата или ее валюта изменилась. Закройте это окно, откройте его снова и повторите попытку."
+          }
+        }
+      }
+    },
+    "expense.move.error.rate.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not get the exchange rate for the destination location. The expense has not been moved. Try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось получить курс обмена для выбранной локации. Трата не перенесена. Повторите попытку."
+          }
+        }
+      }
+    },
+    "expense.move.error.save.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not save the move. The expense remains in its original location or general expenses. Try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить перенос. Трата осталась в исходной локации или общих тратах. Повторите попытку."
+          }
+        }
+      }
+    },
+    "expense.move.error.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unable to move expense"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось перенести трату"
+          }
+        }
+      }
+    },
+    "expense.move.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The expense will be moved to the selected destination. This will affect the budget balances of the current and selected destinations. The editor will open the expense for you to review and save."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Трата будет перенесена в выбранный пункт. Перенос повлияет на остатки бюджетов текущего и выбранного пункта. В редакторе откроется трата, которую можно проверить и сохранить."
+          }
+        }
+      }
+    },
+    "expense.move.navigationTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move expense"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перенос траты"
+          }
+        }
+      }
+    },
     "expense.navigationTitle.create" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Expense creation"
+            "value" : "New expense"
           }
         },
         "ru" : {
@@ -2372,13 +4052,47 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Expense editing"
+            "value" : "Edit expense"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Изменение траты"
+          }
+        }
+      }
+    },
+    "expense.paid.byCard" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paid by card"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оплачено по карте"
+          }
+        }
+      }
+    },
+    "expense.paid.inCash" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paid in cash"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оплачено наличными"
           }
         }
       }
@@ -2400,19 +4114,223 @@
         }
       }
     },
-    "expense.placeOfExpense" : {
+    "expense.place" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Place of the Expense"
+            "value" : "Expense location"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Место траты"
+          }
+        }
+      }
+    },
+    "expense.place.choose" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрать"
+          }
+        }
+      }
+    },
+    "expense.place.detectAutomatically" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detect automatically"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Определить автоматически"
+          }
+        }
+      }
+    },
+    "expense.place.error.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not determine the expense location. Check the app’s location permission in system settings and try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось определить место траты. Проверьте доступ к геопозиции в настройках системы и повторите попытку."
+          }
+        }
+      }
+    },
+    "expense.place.error.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expense location unavailable"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Место траты недоступно"
+          }
+        }
+      }
+    },
+    "expense.place.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expense location not specified"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Место траты не указано"
+          }
+        }
+      }
+    },
+    "expense.place.locate" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Locate"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Определить"
+          }
+        }
+      }
+    },
+    "expense.place.remove" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove expense location"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Убрать место траты"
+          }
+        }
+      }
+    },
+    "expense.sourceExpense" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current expense"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текущая трата"
+          }
+        }
+      }
+    },
+    "expense.storage.error.delete.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The expense could not be deleted. Try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось удалить трату. Повторите попытку."
+          }
+        }
+      }
+    },
+    "expense.storage.error.save.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The expense could not be saved. Try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить трату. Повторите попытку."
+          }
+        }
+      }
+    },
+    "expense.storage.error.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Operation failed"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось выполнить операцию"
+          }
+        }
+      }
+    },
+    "expense.storage.error.unavailable.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The expense is no longer available. Close this screen and check the expenses list."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Трата больше недоступна. Закройте экран и проверьте список трат."
           }
         }
       }
@@ -2451,6 +4369,23 @@
         }
       }
     },
+    "expense.subcategory.accommodationServices" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extra services"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доп. услуги"
+          }
+        }
+      }
+    },
     "expense.subcategory.activity" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2468,13 +4403,30 @@
         }
       }
     },
+    "expense.subcategory.baggage" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baggage"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Багаж"
+          }
+        }
+      }
+    },
     "expense.subcategory.bankFees" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bank Fees"
+            "value" : "Bank fees"
           }
         },
         "ru" : {
@@ -2515,6 +4467,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Завтрак"
+          }
+        }
+      }
+    },
+    "expense.subcategory.camping" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Camping"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кемпинг"
           }
         }
       }
@@ -2576,7 +4545,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Digital Service"
+            "value" : "Digital service"
           }
         },
         "ru" : {
@@ -2638,6 +4607,23 @@
         }
       }
     },
+    "expense.subcategory.drinks" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drinks"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Напитки"
+          }
+        }
+      }
+    },
     "expense.subcategory.electronics" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2668,6 +4654,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Развлечения"
+          }
+        }
+      }
+    },
+    "expense.subcategory.equipmentRental" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Equipment rental"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Аренда снаряжения"
           }
         }
       }
@@ -2729,7 +4732,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Health Insurance"
+            "value" : "Health insurance"
           }
         },
         "ru" : {
@@ -2746,7 +4749,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Home Goods"
+            "value" : "Home goods"
           }
         },
         "ru" : {
@@ -2770,6 +4773,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Отель"
+          }
+        }
+      }
+    },
+    "expense.subcategory.hygiene" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hygiene"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Гигиена"
+          }
+        }
+      }
+    },
+    "expense.subcategory.intercityBus" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intercity bus"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Межгород. автобус"
           }
         }
       }
@@ -2803,7 +4840,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Объект"
+            "value" : "Культурный объект"
           }
         }
       }
@@ -2831,7 +4868,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Luggage Storage"
+            "value" : "Luggage storage"
           }
         },
         "ru" : {
@@ -2865,7 +4902,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Medical Care"
+            "value" : "Medical care"
           }
         },
         "ru" : {
@@ -2927,6 +4964,40 @@
         }
       }
     },
+    "expense.subcategory.parking" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parking"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Парковка"
+          }
+        }
+      }
+    },
+    "expense.subcategory.personalCare" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personal care"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Личный уход"
+          }
+        }
+      }
+    },
     "expense.subcategory.plane" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2950,7 +5021,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Postal Service"
+            "value" : "Postal service"
           }
         },
         "ru" : {
@@ -2967,13 +5038,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Public Transport"
+            "value" : "Public transport"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Общ. транспорт"
+            "value" : "Обществ. транспорт"
           }
         }
       }
@@ -3029,7 +5100,7 @@
         }
       }
     },
-    "expense.subcategory.Taxi" : {
+    "expense.subcategory.taxi" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -3042,6 +5113,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Такси"
+          }
+        }
+      }
+    },
+    "expense.subcategory.tips" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tips"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чаевые"
+          }
+        }
+      }
+    },
+    "expense.subcategory.tolls" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tolls"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Платные дороги"
           }
         }
       }
@@ -3069,7 +5174,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tourist Tax"
+            "value" : "Tourist tax"
           }
         },
         "ru" : {
@@ -3097,7 +5202,7 @@
         }
       }
     },
-    "expense.subcategory.Transfer" : {
+    "expense.subcategory.transfer" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -3120,13 +5225,30 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Travel Pass"
+            "value" : "Travel pass"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Проездной"
+          }
+        }
+      }
+    },
+    "expense.subcategory.vehicleMaintenance" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vehicle maintenance"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обслуживание"
           }
         }
       }
@@ -3148,19 +5270,19 @@
         }
       }
     },
-    "expense.timeZone.hint" : {
+    "location.actions" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Time zone: %1$(gmtOffsetDisplay)@  (%2$(timeZoneID)@)"
+            "value" : "Location actions"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Часовой пояс: %1$(gmtOffsetDisplay)@ (%2$(timeZoneID)@)"
+            "value" : "Действия с локацией"
           }
         }
       }
@@ -3171,7 +5293,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add Location"
+            "value" : "Add location"
           }
         },
         "ru" : {
@@ -3188,13 +5310,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adjusted exchange rate of %1$(locationCurrencyCode)@: %2$(effectiveRateLocationToBase)@ %3$(baseCurrencyCode)@"
+            "value" : "Adjusted exchange rate of %1$(locationCurrencyCode)@: %2$(effectiveRateLocationToHome)@ %3$(homeCurrencyCode)@"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Скорректированный курс %1$(locationCurrencyCode)@: %2$(effectiveRateLocationToBase)@ %3$(baseCurrencyCode)@"
+            "value" : "Скорректированный курс %1$(locationCurrencyCode)@: %2$(effectiveRateLocationToHome)@ %3$(homeCurrencyCode)@"
           }
         }
       }
@@ -3233,6 +5355,244 @@
         }
       }
     },
+    "location.budgetTransfer.action" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transfer balance"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перенести остаток"
+          }
+        }
+      }
+    },
+    "location.budgetTransfer.confirm" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transfer"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перенести"
+          }
+        }
+      }
+    },
+    "location.budgetTransfer.confirmation.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The balance will be transferred from “%1$(sourceName)@” to “%2$(destinationName)@”. The total trip budget will remain unchanged."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Остаток будет перенесен из «%1$(sourceName)@» в «%2$(destinationName)@». Общий бюджет поездки останется неизменным."
+          }
+        }
+      }
+    },
+    "location.budgetTransfer.confirmation.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transfer budget balance?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перенести остаток?"
+          }
+        }
+      }
+    },
+    "location.budgetTransfer.error.balanceChanged.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The available balance has changed. Review the amount and select a recipient again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доступный остаток изменился. Проверьте сумму и выберите получателя заново."
+          }
+        }
+      }
+    },
+    "location.budgetTransfer.error.invalidAmounts.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not calculate the budgets after the transfer. Check both locations’ budget amounts and try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось рассчитать бюджеты после переноса. Проверьте суммы бюджетов обеих локаций и повторите попытку."
+          }
+        }
+      }
+    },
+    "location.budgetTransfer.error.save.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The transfer could not be saved. Both budgets have been restored. Try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить перенос. Оба бюджета восстановлены. Повторите попытку."
+          }
+        }
+      }
+    },
+    "location.budgetTransfer.error.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unable to transfer budget"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось перенести бюджет"
+          }
+        }
+      }
+    },
+    "location.budgetTransfer.error.unavailableLocations.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The locations are no longer available. Close this list and try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Локации больше недоступны. Закройте список и повторите попытку."
+          }
+        }
+      }
+    },
+    "location.budgetTransfer.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The entire available balance will be transferred to the selected location’s budget. The current location’s remaining balance will be zero."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Весь доступный остаток будет перенесен в бюджет выбранной локации. В текущей локации остаток станет равен нулю."
+          }
+        }
+      }
+    },
+    "location.budgetTransfer.recipientLocations" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move to"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Куда перенести"
+          }
+        }
+      }
+    },
+    "location.budgetTransfer.senderLocation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current location"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текущая локация"
+          }
+        }
+      }
+    },
+    "location.budgetTransfer.success.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The remaining budget has been transferred to “%1$(destinationName)@”."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Остаток бюджета перенесен в «%(destinationName)@»."
+          }
+        }
+      }
+    },
+    "location.budgetTransfer.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transfer budget balance"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перенос остатка бюджета"
+          }
+        }
+      }
+    },
     "location.currency" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3256,13 +5616,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Location currency for entering and showing budgets and Expenses. Can be changed only if the Location has no Expenses."
+            "value" : "Location currency for entering and showing budgets and expenses. You can change it if the location has no expenses."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Валюта локации для ввода и отображения бюджета и трат. Может быть изменена только, если в локации нет трат."
+            "value" : "Валюта локации для ввода и отображения бюджета и трат. Валюту можно изменить, если в локации нет трат."
           }
         }
       }
@@ -3273,7 +5633,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Delete Location"
+            "value" : "Delete location"
           }
         },
         "ru" : {
@@ -3290,13 +5650,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This Location will be permanently deleted."
+            "value" : "The location and all its expenses will be permanently deleted."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Локация будет безвозвратно удалена."
+            "value" : "Локация и все ее траты будут безвозвратно удалены."
           }
         }
       }
@@ -3307,7 +5667,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Delete Location?"
+            "value" : "Delete location?"
           }
         },
         "ru" : {
@@ -3318,19 +5678,53 @@
         }
       }
     },
+    "location.editor.unavailable.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The location or its trip is unavailable. Close this screen and try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Локация или ее поездка недоступна. Закройте экран и повторите попытку."
+          }
+        }
+      }
+    },
+    "location.editor.unavailable.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data unavailable"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Данные недоступны"
+          }
+        }
+      }
+    },
     "location.emptyState.description" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Create a Location\nto track Expenses.\n\nLocation groups Expenses\nrelated to a city or a specific place.\n\nFor example:\n• Shanghai Airport, PVG\n• Guangzhou\n• Beijing"
+            "value" : "Add a location\nto track expenses.\n\nA location groups expenses\nrelated to a city or a specific place.\n\nFor example:\n• Shanghai Airport, PVG\n• Guangzhou\n• Beijing"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Создайте локацию,\nчтобы учитывать расходы.\n\nЛокация объединяет расходы,\nотносящиеся к городу\nили конкретному месту.\n\nНапример:\n• Аэропорт Шанхая, PVG\n• Гуанчжоу\n• Пекин"
+            "value" : "Добавьте локацию,\nчтобы учитывать траты.\n\nЛокация объединяет траты,\nотносящиеся к городу\nили конкретному месту.\n\nНапример:\n• Аэропорт Шанхая, PVG\n• Гуанчжоу\n• Пекин"
           }
         }
       }
@@ -3341,7 +5735,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No Locations yet"
+            "value" : "No locations yet"
           }
         },
         "ru" : {
@@ -3392,13 +5786,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exchange rate adjustment for new Expenses. Can be changed inside an Expense."
+            "value" : "Default exchange rate adjustment for new expenses. You can change this data in the expense form."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Корректировка курса обмена для автоматической постановки в новых тратах. Может быть изменена внутри траты."
+            "value" : "Корректировка курса обмена для автоматической подстановки в новых тратах. Корректировку можно изменить в форме траты."
           }
         }
       }
@@ -3409,7 +5803,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exchange rate of %1$(locationCurrencyCode)@"
+            "value" : "EXR of %1$(locationCurrencyCode)@"
           }
         },
         "ru" : {
@@ -3426,13 +5820,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exchange rate for calculating the Budget amount and for new Expenses (if the exchange rate that was current at the time of the Expense could not be loaded)."
+            "value" : "Exchange rate for calculating the budget and displaying expenses and the remaining budget in the location currency on the “Today” screen, in location details and analytics. It is also used for new expenses if online exchange rate loading is disabled or the rate could not be loaded. Saved expense amounts and exchange rates stay unchanged."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Курс обмена для расчета суммы бюджета и автоматической подстановки в новых тратах (если не удалось загрузить актуальный на момент траты курс обмена)."
+            "value" : "Курс обмена для расчета бюджета, а также отображения трат и остатка в валюте локации на экране «Сегодня», в деталях и аналитике локации. Также используется для автоматической подстановки в новых тратах, если отключена загрузка курса обмена из сети или курс не удалось загрузить. Суммы и курсы уже сохраненных трат не меняются."
           }
         }
       }
@@ -3477,13 +5871,30 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enter the name"
+            "value" : "Name"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Введите название"
+            "value" : "Название"
+          }
+        }
+      }
+    },
+    "location.navigation.parent" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Location"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Локация"
           }
         }
       }
@@ -3494,7 +5905,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Location creation"
+            "value" : "New location"
           }
         },
         "ru" : {
@@ -3511,7 +5922,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Location editing"
+            "value" : "Edit location"
           }
         },
         "ru" : {
@@ -3539,6 +5950,91 @@
         }
       }
     },
+    "location.storage.error.delete.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The location could not be deleted. Try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось удалить локацию. Повторите попытку."
+          }
+        }
+      }
+    },
+    "location.storage.error.locationCurrencyLocked.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The location currency cannot be changed while the location has expenses. Check the currency and try saving again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Валюту локации нельзя изменить, пока в локации есть траты. Проверьте валюту и повторите сохранение."
+          }
+        }
+      }
+    },
+    "location.storage.error.save.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The location could not be saved. Try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить локацию. Повторите попытку."
+          }
+        }
+      }
+    },
+    "location.storage.error.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Operation failed"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось выполнить операцию"
+          }
+        }
+      }
+    },
+    "location.storage.error.unavailable.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The location is no longer available. Close this screen and check the locations list."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Локация больше недоступна. Закройте экран и проверьте список локаций."
+          }
+        }
+      }
+    },
     "ok" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3552,6 +6048,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
+          }
+        }
+      }
+    },
+    "operation.error.timeout.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Operation interrupted due to timeout."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Операция прервана по истечении времени ожидания."
           }
         }
       }
@@ -3607,6 +6120,23 @@
         }
       }
     },
+    "settings" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Настройки"
+          }
+        }
+      }
+    },
     "settings.about" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3641,36 +6171,36 @@
         }
       }
     },
-    "settings.baseCurrency" : {
+    "settings.cacheExchangeRates" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Base currency"
+            "value" : "Cache exchange rates"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Осн. валюта"
+            "value" : "Кэшировать курсы обмена"
           }
         }
       }
     },
-    "settings.baseCurrency.hint" : {
+    "settings.cacheExchangeRates.hint" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Default (home) currency for new Trips. Can be changed inside a Trip."
+            "value" : "Reduce the number of network requests when downloading courses in editors, converter, and other application screens. Applies to automatic and manual downloads. A previously downloaded course can be used without the Internet for a while. When turned off, each request accesses the network."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Основная (домашняя) валюта для автоматической подстановки в новых поездках. Может быть изменена внутри поездки."
+            "value" : "Сократить число сетевых запросов при загрузке курсов в редакторах, конвертере и на других экранах приложения. Действует на автоматическую и ручную загрузку. Ранее загруженный курс может некоторое время использоваться без интернета. При выключении каждый запрос обращается к сети."
           }
         }
       }
@@ -3692,13 +6222,30 @@
         }
       }
     },
+    "settings.detectExpensePlace" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detect expense location"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Определять место траты"
+          }
+        }
+      }
+    },
     "settings.exchangeAdjustment" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exchange rate adj."
+            "value" : "EXR adjustment"
           }
         },
         "ru" : {
@@ -3715,30 +6262,115 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exchange rate adjustment for new Locations. Can be changed inside a Location."
+            "value" : "Default exchange rate adjustment for new locations. You can change this data in the location form."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Корректировка курса обмена для автоматической подстановки в новых локациях. Может быть изменена внутри локации."
+            "value" : "Корректировка курса обмена для автоматической подстановки в новых локациях. Корректировку можно изменить в форме локации."
           }
         }
       }
     },
-    "settings.isAddButtonOnLeft" : {
+    "settings.expenseAutofill.hint" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "\"Add\" button on the left"
+            "value" : "Automatically load the exchange rate and determine the location for new expenses. You can change this data in the expense form."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Кнопка \"Добавить\" слева"
+            "value" : "Автоматически загружать курс обмена и определять место для новых трат. Эти данные можно изменить в форме траты."
+          }
+        }
+      }
+    },
+    "settings.fetchExpenseExchangeRateOnline" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fetch exchange rate online"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загружать курс обмена из сети"
+          }
+        }
+      }
+    },
+    "settings.floatingButtonsOnLeft" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Floating buttons on the left"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Плавающие кнопки слева"
+          }
+        }
+      }
+    },
+    "settings.hapticFeedback" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haptic feedback"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тактильный отклик"
+          }
+        }
+      }
+    },
+    "settings.homeCurrency" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home currency"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Домашняя валюта"
+          }
+        }
+      }
+    },
+    "settings.homeCurrency.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Default home currency for new trips. You can change it in the trip form."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Домашняя валюта для автоматической подстановки в новых поездках. Валюту можно изменить в форме поездки."
           }
         }
       }
@@ -3760,7 +6392,41 @@
         }
       }
     },
-    "settings.projectLink.description" : {
+    "settings.privacyPolicy.description" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Features of processing user data"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Особенности обработки пользовательских данных"
+          }
+        }
+      }
+    },
+    "settings.privacyPolicy.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy policy"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Политика конфиденциальности"
+          }
+        }
+      }
+    },
+    "settings.project.description" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -3777,7 +6443,7 @@
         }
       }
     },
-    "settings.projectLink.title" : {
+    "settings.project.title" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -3800,13 +6466,81 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Third party API’s"
+            "value" : "Third-party APIs"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сторонние API"
+          }
+        }
+      }
+    },
+    "settings.todayBudget.autoSwitch" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add’l budget on overspend"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доп. бюджет при перерасходе"
+          }
+        }
+      }
+    },
+    "settings.todayBudget.autoSwitch.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show the budget and balance for the entire location on the “Today” screen if daily expenses exceed the daily budget by more than the selected percentage."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывать на экране «Сегодня» бюджет и остаток всей локации, если дневные траты превышают бюджет на день больше чем на выбранный процент."
+          }
+        }
+      }
+    },
+    "settings.todayBudget.overspendThreshold" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overspend threshold"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Порог перерасхода"
+          }
+        }
+      }
+    },
+    "tab.converter" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Converter"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Конвертер"
           }
         }
       }
@@ -3896,23 +6630,6 @@
         }
       }
     },
-    "timeoutException" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Operation interrupted due to timeout."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Операция прервана по истечении времени ожидания."
-          }
-        }
-      }
-    },
     "today" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3936,7 +6653,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Location will appear automatically\non its start date."
+            "value" : "A location will appear automatically\non its start date."
           }
         },
         "ru" : {
@@ -3953,7 +6670,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No active Location"
+            "value" : "No active location"
           }
         },
         "ru" : {
@@ -3964,19 +6681,19 @@
         }
       }
     },
-    "today.exchangeRate" : {
+    "today.exchangeRateOf" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1 %1$(currencyCode1)@ = %2$(rate1to2)@ %3$(currencyCode2)@"
+            "value" : "1 %1$(baseCurrencyCode)@ = %2$(rateBaseToQuote)@ %3$(quoteCurrencyCode)@"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1 %1$(currencyCode1)@ = %2$(rate1to2)@ %3$(currencyCode2)@"
+            "value" : "1 %1$(baseCurrencyCode)@ = %2$(rateBaseToQuote)@ %3$(quoteCurrencyCode)@"
           }
         }
       }
@@ -4011,23 +6728,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сегодня"
-          }
-        }
-      }
-    },
-    "today.noExpenses" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "There are no Expenses today"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сегодня трат нет"
           }
         }
       }
@@ -4078,7 +6778,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Дней всего: %(totalDays)lld"
+            "value" : "Всего дней: %(totalDays)lld"
           }
         }
       }
@@ -4100,13 +6800,30 @@
         }
       }
     },
+    "trip.actions" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trip actions"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Действия с поездкой"
+          }
+        }
+      }
+    },
     "trip.add" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add Trip"
+            "value" : "Add trip"
           }
         },
         "ru" : {
@@ -4117,47 +6834,13 @@
         }
       }
     },
-    "trip.currency" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Base currency"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Осн. валюта"
-          }
-        }
-      }
-    },
-    "trip.currency.hint" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Base (home) currency for entering, storing, and showing budgets and Expenses. Can be changed only if the Trip has no Locations."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Основная (домашняя) валюта для ввода, хранения и отображения бюджета и трат. Может быть изменена только если в поездке нет локаций."
-          }
-        }
-      }
-    },
     "trip.delete" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Delete Trip"
+            "value" : "Delete trip"
           }
         },
         "ru" : {
@@ -4174,13 +6857,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This Trip will be permanently deleted."
+            "value" : "The trip, all its locations, their expenses, and all general expenses will be permanently deleted."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Поездка будет безвозвратно удалена."
+            "value" : "Поездка, все ее локации, их траты и общие траты будут безвозвратно удалены."
           }
         }
       }
@@ -4191,7 +6874,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Delete Trip?"
+            "value" : "Delete trip?"
           }
         },
         "ru" : {
@@ -4202,19 +6885,53 @@
         }
       }
     },
+    "trip.editor.unavailable.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The trip is unavailable. Close this screen and try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поездка недоступна. Закройте экран и повторите попытку."
+          }
+        }
+      }
+    },
+    "trip.editor.unavailable.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data unavailable"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Данные недоступны"
+          }
+        }
+      }
+    },
     "trip.emptyState.description" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Create a Trip\nto add Locations and Expenses.\n\nTrip combines all Expenses of one journey.\n\nFor example:\n• Summer vacation\n• Asia %1$(currentYear)@\n• China"
+            "value" : "Add a trip\nto add locations and expenses.\n\nA trip groups all expenses from one journey.\n\nFor example:\n• Summer vacation\n• Asia %1$(currentYear)@\n• China"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Добавьте поездку,\nчтобы добавлять локации и расходы.\n\nПоездка объединяет все расходы\nодного путешествия.\n\nНапример:\n• Летний отпуск\n• Азия %(currentYear)@\n• Китай"
+            "value" : "Добавьте поездку,\nчтобы добавлять локации и траты.\n\nПоездка объединяет все траты\nодного путешествия.\n\nНапример:\n• Летний отпуск\n• Азия %(currentYear)@\n• Китай"
           }
         }
       }
@@ -4225,7 +6942,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No Trips yet"
+            "value" : "No trips yet"
           }
         },
         "ru" : {
@@ -4249,6 +6966,125 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Завершается"
+          }
+        }
+      }
+    },
+    "trip.generalExpenses" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "General expenses"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Общие траты"
+          }
+        }
+      }
+    },
+    "trip.generalExpenses.budget" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "General expenses budget"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бюджет общих трат"
+          }
+        }
+      }
+    },
+    "trip.generalExpenses.budget.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Budget for expenses without a location. It is included in the trip budget and is not distributed across location days."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бюджет для трат без привязки к локациям. Он входит в бюджет поездки и не распределяется по дням локаций."
+          }
+        }
+      }
+    },
+    "trip.generalExpenses.emptyState.description" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add the first expense for the entire trip."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавьте первую трату на всю поездку."
+          }
+        }
+      }
+    },
+    "trip.generalExpenses.emptyState.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No general expenses yet"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Общих трат пока нет"
+          }
+        }
+      }
+    },
+    "trip.homeCurrency" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home currency"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Домашняя валюта"
+          }
+        }
+      }
+    },
+    "trip.homeCurrency.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home currency for entering, storing, and showing budgets and expenses. You can change it if the trip has no locations or general expenses."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Домашняя валюта для ввода, хранения и отображения бюджета и трат. Валюту можно изменить, если в поездке нет локаций и общих трат."
           }
         }
       }
@@ -4293,13 +7129,30 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enter the name"
+            "value" : "Name"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Введите название"
+            "value" : "Название"
+          }
+        }
+      }
+    },
+    "trip.navigation.parent" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trip"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поездка"
           }
         }
       }
@@ -4310,7 +7163,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trip creation"
+            "value" : "New trip"
           }
         },
         "ru" : {
@@ -4327,7 +7180,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trip editing"
+            "value" : "Edit trip"
           }
         },
         "ru" : {
@@ -4355,6 +7208,278 @@
         }
       }
     },
+    "trip.ratesRefresh.action" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update exchange rates"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обновить курсы"
+          }
+        }
+      }
+    },
+    "trip.ratesRefresh.confirm" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обновить"
+          }
+        }
+      }
+    },
+    "trip.ratesRefresh.confirmation.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exchange rates for the trip’s current and upcoming locations will be updated. Budgets and totals in location currencies will be recalculated. Amounts in the home currency and exchange rates of saved expenses will remain unchanged."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Курсы текущих и предстоящих локаций поездки будут обновлены. Бюджеты и итоги в валютах локаций будут пересчитаны. Суммы в домашней валюте и курсы сохраненных трат не изменятся."
+          }
+        }
+      }
+    },
+    "trip.ratesRefresh.confirmation.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update exchange rates?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обновить курсы?"
+          }
+        }
+      }
+    },
+    "trip.ratesRefresh.error.dataChanged.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Location data changed while exchange rates were loading. The loaded rates have not been applied. Try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Данные локаций изменились во время загрузки курсов. Загруженные курсы не применены. Повторите попытку."
+          }
+        }
+      }
+    },
+    "trip.ratesRefresh.error.invalidRate.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The service returned an invalid exchange rate for these locations: %(locations)@. Try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервис вернул некорректный курс для локаций: %(locations)@. Повторите попытку."
+          }
+        }
+      }
+    },
+    "trip.ratesRefresh.error.loading.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The service could not provide an exchange rate for these locations: %(locations)@. Try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось получить курс от сервиса для локаций: %(locations)@. Повторите попытку."
+          }
+        }
+      }
+    },
+    "trip.ratesRefresh.error.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Location exchange rates have not been updated.\n\n%(details)@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Курсы локаций не обновлены.\n\n%(details)@"
+          }
+        }
+      }
+    },
+    "trip.ratesRefresh.error.network.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not load the exchange rate for these locations: %(locations)@. Check your internet connection and try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось загрузить курс для локаций: %(locations)@. Проверьте подключение к интернету и повторите попытку."
+          }
+        }
+      }
+    },
+    "trip.ratesRefresh.error.partial.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exchange rates for some locations have been updated.\n\n%(details)@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Курсы части локаций обновлены.\n\n%(details)@"
+          }
+        }
+      }
+    },
+    "trip.ratesRefresh.error.save.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The updated exchange rates could not be saved. The previous rates have been restored. Try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить обновленные курсы. Прежние курсы восстановлены. Повторите попытку."
+          }
+        }
+      }
+    },
+    "trip.ratesRefresh.error.timeout.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The exchange rate request timed out for these locations: %(locations)@. Try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Время ожидания курса для локаций истекло: %(locations)@. Повторите попытку."
+          }
+        }
+      }
+    },
+    "trip.ratesRefresh.error.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unable to update exchange rates"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось обновить курсы"
+          }
+        }
+      }
+    },
+    "trip.ratesRefresh.error.unavailableLocations.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The trip or its current and upcoming locations are no longer available. Try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поездка или ее текущие и предстоящие локации больше недоступны. Повторите попытку."
+          }
+        }
+      }
+    },
+    "trip.ratesRefresh.progress" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Updating exchange rates"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обновление курсов"
+          }
+        }
+      }
+    },
+    "trip.ratesRefresh.success.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Location exchange rates have been updated."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Курсы локаций обновлены."
+          }
+        }
+      }
+    },
     "trip.startDate" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4368,6 +7493,125 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Начинается"
+          }
+        }
+      }
+    },
+    "trip.storage.error.delete.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The trip could not be deleted. Try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось удалить поездку. Повторите попытку."
+          }
+        }
+      }
+    },
+    "trip.storage.error.homeCurrencyChanged.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The home currency has changed. Close the trip editor and reopen it to enter the budget in the current currency."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Домашняя валюта изменилась. Закройте редактор поездки и откройте его снова, чтобы ввести бюджет в текущей валюте."
+          }
+        }
+      }
+    },
+    "trip.storage.error.homeCurrencyLocked.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The home currency cannot be changed while the trip has locations or general expenses. Check the currency and try saving again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Домашнюю валюту нельзя изменить, пока в поездке есть локации или общие траты. Проверьте валюту и повторите сохранение."
+          }
+        }
+      }
+    },
+    "trip.storage.error.save.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The trip could not be saved. Try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить поездку. Повторите попытку."
+          }
+        }
+      }
+    },
+    "trip.storage.error.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Operation failed"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось выполнить операцию"
+          }
+        }
+      }
+    },
+    "trip.summary.budget" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Total budget"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Весь бюджет"
+          }
+        }
+      }
+    },
+    "trip.summary.expenses" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All expenses"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Все траты"
           }
         }
       }
@@ -4412,7 +7656,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enter the Location name"
+            "value" : "Enter the location name"
           }
         },
         "ru" : {
@@ -4423,13 +7667,30 @@
         }
       }
     },
+    "validation.trip.generalExpensesBudget.invalid" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a valid budget of zero or more"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введите корректный бюджет не меньше нуля"
+          }
+        }
+      }
+    },
     "validation.trip.name.required" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enter the Trip name"
+            "value" : "Enter the trip name"
           }
         },
         "ru" : {

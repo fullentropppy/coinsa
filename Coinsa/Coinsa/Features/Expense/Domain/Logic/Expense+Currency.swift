@@ -6,14 +6,16 @@
 //
 
 extension Expense {
-    /// Основная валюта траты (из родительской поездки).
-    var baseCurrency: Currency {
-        location?.baseCurrency ?? .defaultValue
+    // MARK: - Свойства
+
+    /// Домашняя валюта траты (из родительской поездки).
+    var homeCurrency: Currency {
+        owningTrip?.homeCurrency ?? .defaultValue
     }
     
-    /// Валюта локации, в которой совершена трата.
+    /// Валюта локации; у общей траты совпадает с домашней валютой.
     var locationCurrency: Currency {
-        location?.locationCurrency ?? .defaultValue
+        location?.locationCurrency ?? homeCurrency
     }
     
     /// Валюта, в которой была совершена трата.

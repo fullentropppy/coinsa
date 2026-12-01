@@ -17,19 +17,23 @@ struct SwipeActions: View {
     
     private let onDelete: (() -> Void)?
     private let onEdit: (() -> Void)?
+    private let onCopy: (() -> Void)?
     
     // MARK: - Инициализация
     
     /// Создает набор свайп-действий.
     /// - Parameters:
-    ///   - onDelete: Действие при удалении (опционально).
+    ///   - onDelete: Запрос подтверждения удаления без немедленного удаления строки (опционально).
     ///   - onEdit: Действие при редактировании (опционально).
+    ///   - onCopy: Копирование в крайней левой позиции при свайпе справа (опционально).
     init(
         onDelete: (() -> Void)? = nil,
-        onEdit: (() -> Void)? = nil
+        onEdit: (() -> Void)? = nil,
+        onCopy: (() -> Void)? = nil
     ) {
         self.onDelete = onDelete
         self.onEdit = onEdit
+        self.onCopy = onCopy
     }
     
     // MARK: - Тело View
@@ -41,7 +45,7 @@ struct SwipeActions: View {
                     haptics.trigger(.warning)
                     onDelete()
                 } label: {
-                    Label(.delete, systemImage: "trash")
+                    Label(.delete, systemImage: AppSymbols.trash)
                 }
                 .tint(.red)
             }
@@ -50,9 +54,18 @@ struct SwipeActions: View {
                     haptics.trigger(.tap)
                     onEdit()
                 } label: {
-                    Label(.edit, systemImage: "pencil")
+                    Label(.edit, systemImage: AppSymbols.pencil)
                 }
-                .tint(.green)
+                .tint(.positive)
+            }
+            if let onCopy {
+                Button {
+                    haptics.trigger(.tap)
+                    onCopy()
+                } label: {
+                    Label(.expenseCopyAction, systemImage: AppSymbols.docOnDoc)
+                }
+                .tint(.accentColor)
             }
         }
     }

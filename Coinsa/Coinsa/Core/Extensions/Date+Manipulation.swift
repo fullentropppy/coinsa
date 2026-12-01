@@ -138,12 +138,6 @@ extension Date {
     
     // MARK: - Приватные методы
     
-    /// Добавляет указанное значение к заданному компоненту даты.
-    /// - Parameters:
-    ///   - value: Количество добавляемых единиц.
-    ///   - component: Компонент календаря.
-    ///   - calendar: Календарь для вычислений.
-    /// - Returns: Новая дата или исходная при ошибке.
     private func adding(
         _ value: Int,
         _ component: Calendar.Component,

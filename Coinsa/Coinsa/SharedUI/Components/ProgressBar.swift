@@ -9,6 +9,17 @@ import SwiftUI
 
 /// Индикатор прогресса в виде капсулы.
 struct ProgressBar: View {
+    // MARK: - Константы
+
+    private enum Layout {
+        /// Высота полосы прогресса.
+        static let height: CGFloat = 10
+        /// Непрозрачность фоновой дорожки прогресса.
+        static let trackOpacity: Double = 0.2
+        /// Длительность анимации изменения заполнения.
+        static let animationDuration: TimeInterval = 0.2
+    }
+
     // MARK: - Вложенные типы
     
     /// Стиль отображения прогресс-бара.
@@ -36,41 +47,32 @@ struct ProgressBar: View {
 
     private var backgroundFill: Color {
         if style == .positive && progress == 0 {
-            .red
+            ProgressBarPalette.critical
         } else if style == .negative && progress == 0 {
-            .green
+            ProgressBarPalette.plain
         } else {
             .secondary
         }
     }
+    
+    private var barFill: Color {
+        switch style {
+        case .plain:
+            ProgressBarPalette.plain
+        case .positive:
+            ProgressBarPalette.color(for: progress)
+        case .negative:
+            ProgressBarPalette.color(for: progress, reversed: true)
+        }
+    }
+    
+    // MARK: - Инициализация
     
     /// Создает индикатор прогресса.
     /// - Parameters:
     ///   - currentValue: Текущее значение.
     ///   - maxValue: Максимальное значение (цель).
     ///   - style: Стиль отображения. По умолчанию `.plain`.
-    private var barFill: Color {
-        if style == .plain {
-            return .green
-        } else if style == .positive {
-            switch progress {
-            case ..<0.1: return .red
-            case ..<0.25: return .orange
-            case ..<0.4: return .yellow
-            default: return .green
-            }
-        } else {
-            switch progress {
-            case ..<0.6: return .green
-            case ..<0.75: return .yellow
-            case ..<0.9: return .orange
-            default: return .red
-            }
-        }
-    }
-    
-    // MARK: - Инициализация
-    
     init(currentValue: Double, maxValue: Double, style: Style = .plain) {
         self.currentValue = currentValue
         self.maxValue = maxValue
@@ -83,15 +85,15 @@ struct ProgressBar: View {
         GeometryReader { geo in
             ZStack(alignment: .leading) {
                 Capsule()
-                    .fill(backgroundFill.opacity(0.2))
+                    .fill(backgroundFill.opacity(Layout.trackOpacity))
                 
                 Capsule()
                     .fill(barFill.gradient)
                     .frame(width: geo.size.width * progress)
             }
         }
-        .frame(height: 10)
-        .animation(.easeInOut(duration: 0.2), value: progress)
+        .frame(height: Layout.height)
+        .animation(.easeInOut(duration: Layout.animationDuration), value: progress)
     }
 
 }

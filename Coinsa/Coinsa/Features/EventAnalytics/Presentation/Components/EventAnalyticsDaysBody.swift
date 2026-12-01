@@ -9,16 +9,27 @@ import SwiftUI
 
 /// Тело вкладки дневной аналитики расходов события.
 struct EventAnalyticsDaysBody: View {
+    // MARK: - Константы
+
+    private enum Layout {
+        /// Интервал между датой и количеством трат в дневной строке.
+        static let dayDetailsSpacing: CGFloat = 6
+    }
+
     // MARK: - Хранимые свойства
 
     private let viewModel: EventAnalyticsViewModel
+    private let screenContextSubtitle: String
 
     // MARK: - Инициализация
 
     /// Создает тело вкладки дневной аналитики.
-    /// - Parameter viewModel: ViewModel аналитики события.
-    init(viewModel: EventAnalyticsViewModel) {
+    /// - Parameters:
+    ///   - viewModel: ViewModel аналитики события.
+    ///   - screenContextSubtitle: Подзаголовок экрана.
+    init(viewModel: EventAnalyticsViewModel, screenContextSubtitle: String) {
         self.viewModel = viewModel
+        self.screenContextSubtitle = screenContextSubtitle
     }
 
     // MARK: - Тело View
@@ -42,15 +53,15 @@ struct EventAnalyticsDaysBody: View {
         Section {
             EventDailyExpenseChart(viewModel: viewModel)
         }
-        .padding(.vertical, 12)
+        .padding(.vertical, ViewLayout.AnalyticsExpenseChart.sectionVerticalInset)
         .listRowInsets(EdgeInsets())
         .listRowBackground(Color.clear)
     }
 
     private var dailyExpensesSection: some View {
         Section {
-            ForEach(viewModel.summaryExpenseChartPoints) { point in
-                if point.baseAmount > 0 {
+            ForEach(viewModel.summaryExpenseChartPoints.reversed()) { point in
+                if point.homeAmount > 0 {
                     dailyExpenseRow(point)
                 }
             }
@@ -60,16 +71,30 @@ struct EventAnalyticsDaysBody: View {
     // MARK: - Компоненты
 
     private func dailyExpenseRow(_ point: EventDailyExpenseAnalyticsData) -> some View {
-        HStack {
-            DateLabel(point.date.startOfDay, withTime: false, using: .utc)
-                .frame(maxHeight: .infinity, alignment: .topLeading)
-            Spacer()
-            AmountStack(
-                baseAmount: point.baseAmount,
-                baseCurrency: viewModel.baseCurrency,
-                expenseAmount: point.locationAmount,
-                expenseCurrency: viewModel.locationCurrency
+        NavigationLink {
+            EventDayExpensesView(
+                date: point.date,
+                data: viewModel.data,
+                screenContextSubtitle: screenContextSubtitle
             )
+        } label: {
+            HStack {
+                VStack(alignment: .leading, spacing: Layout.dayDetailsSpacing) {
+                    DateLabel(point.date.startOfDay, withTime: false, using: .utc)
+                    CountLabel.secondarySmall(
+                        point.expenseCount,
+                        icon: Expense.primaryIcon
+                    )
+                }
+                .frame(maxHeight: .infinity, alignment: .topLeading)
+                Spacer()
+                AmountStack(
+                    homeAmount: point.homeAmount,
+                    homeCurrency: viewModel.homeCurrency,
+                    expenseAmount: point.locationAmount,
+                    expenseCurrency: viewModel.locationCurrency
+                )
+            }
         }
     }
 }
@@ -77,14 +102,14 @@ struct EventAnalyticsDaysBody: View {
 // MARK: - Превью
 
 #Preview {
-    let viewModel = TripDetailViewModel(
-        trip: PreviewGenerator.makeExampleTrip(includeLocations: true, includeExpenses: true)
-    )
+    let trip = PreviewGenerator.makeExampleTrip(includeLocations: true, includeExpenses: true)
+    let viewModel = TripDetailViewModel(trip: trip)
 
     NavigationStack {
         List {
             EventAnalyticsDaysBody(
-                viewModel: EventAnalyticsViewModel(data: viewModel.eventAnalyticsData)
+                viewModel: EventAnalyticsViewModel(data: viewModel.eventAnalyticsData),
+                screenContextSubtitle: trip.screenContextSubtitle
             )
         }
     }

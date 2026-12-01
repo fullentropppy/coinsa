@@ -9,6 +9,17 @@ import SwiftUI
 
 /// Заголовок для секции группы, отображающий иконку, основной текст и опционально подтекст.
 struct GroupHeader: View {
+    // MARK: - Константы
+
+    private enum Layout {
+        /// Боковые отступы счетчика элементов в заголовке группы.
+        static let countHorizontalInset: CGFloat = 4
+        /// Минимальная ширина счетчика группы.
+        static let countMinWidth: CGFloat = 18
+        /// Высота капсулы счетчика группы.
+        static let countHeight: CGFloat = 18
+    }
+
     // MARK: - Свойства
     
     let icon: String
@@ -32,20 +43,19 @@ struct GroupHeader: View {
     
     var body: some View {
         VStack(alignment: .center) {
-            HStack(alignment: .center, spacing: 4) {
+            HStack(alignment: .center, spacing: ViewLayout.Label.iconSpacing) {
                 if let itemCount {
                     Text(String(itemCount))
                         .font(.caption.weight(.medium))
                         .foregroundStyle(.windowBackground)
-                        .padding(.horizontal, 4)
-                        .frame(minWidth: 18)
-                        .frame(height: 18)
+                        .padding(.horizontal, Layout.countHorizontalInset)
+                        .frame(minWidth: Layout.countMinWidth)
+                        .frame(height: Layout.countHeight)
                         .background(.gray, in: .capsule)
                 }
                 
-                Image(systemName: icon)
-                    .imageScale(.small)
-                    .fontWeight(.semibold)
+                AppIcon(icon)
+                    .padding(.bottom, icon == AppSymbols.trayAndArrowDown ? ViewLayout.Label.arrowIconBottomInset : 0)
                 Text(title)
                     .fontWeight(.semibold)
             }
@@ -57,6 +67,12 @@ struct GroupHeader: View {
 
 // MARK: - Превью
 
-#Preview {
-    GroupHeader(icon: Location.primaryIcon, title: .tripLocations, itemCount: 4)
+#Preview{
+    VStack(spacing: 20) {
+        GroupHeader(icon: Location.primaryIcon, title: .tripLocations)
+        GroupHeader(icon: Location.primaryIcon, title: .tripLocations, itemCount: 0)
+        GroupHeader(icon: Location.primaryIcon, title: .tripLocations, itemCount: 4)
+        GroupHeader(icon: Location.primaryIcon, title: .tripLocations, itemCount: 128)
+    }
+    .padding()
 }

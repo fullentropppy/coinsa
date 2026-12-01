@@ -8,12 +8,11 @@
 import SwiftUI
 
 extension Trip: TypeVisualRepresentable {
+    // MARK: - Свойства
+
     /// Основная иконка поездки (контурная).
-    static var primaryIcon: String { "suitcase" }
+    static var primaryIcon: String { AppSymbols.suitcase }
     
     /// Вторичная иконка поездки (заливная).
-    static var secondaryIcon: String { "suitcase.fill" }
-    
-    /// Акцентный цвет для поездки.
-    static var accentColor: Color { .indigo }
+    static var secondaryIcon: String { AppSymbols.suitcaseFill }
 }

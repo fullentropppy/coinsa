@@ -164,22 +164,10 @@ extension Date {
     
     // MARK: - Приватные методы
     
-    /// Обрезает дату до указанных компонентов. Все более мелкие компоненты обнуляются.
-    /// - Parameters:
-    ///   - components: Набор компонентов, которые необходимо сохранить.
-    ///   - calendar: Календарь для вычислений.
-    /// - Returns: Новая дата, содержащая только указанные компоненты.
-    ///            В случае ошибки возвращает исходную дату.
     private func startOf(_ components: Set<Calendar.Component>, using calendar: Calendar) -> Date {
         calendar.date(from: calendar.dateComponents(components, from: self)) ?? self
     }
     
-    /// Вычисляет последнюю секунду указанного временного компонента.
-    /// - Parameters:
-    ///   - component: Компонент, для которого ищется конец.
-    ///   - calendar: Календарь для вычислений.
-    /// - Returns: Дата, представляющая конец интервала, с вычетом одной секунды от конца интервала.
-    ///            В случае ошибки возвращает исходную дату.
     private func endOf(_ component: Calendar.Component, using calendar: Calendar) -> Date {
         if let endOfInterval = dateInterval(of: component, using: calendar)?.end {
             endOfInterval.addingTimeInterval(-1)
@@ -188,12 +176,6 @@ extension Date {
         }
     }
     
-    /// Возвращает временной интервал для указанного компонента относительно текущей даты.
-    /// - Parameters:
-    ///   - component: Компонент, для которого требуется интервал.
-    ///   - calendar: Календарь для вычислений.
-    /// - Returns: Интервал от начала до конца указанного периода.
-    ///            В случае ошибки возвращает `nil`.
     private func dateInterval(of component: Calendar.Component, using calendar: Calendar) -> DateInterval? {
         calendar.dateInterval(of: component, for: self)
     }

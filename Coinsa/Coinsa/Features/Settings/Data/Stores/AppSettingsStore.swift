@@ -18,22 +18,50 @@ final class AppSettingsStore {
     
     // MARK: - Параметры учета
     
-    var baseCurrency: Currency {
-        didSet { userDefaultsManager.baseCurrency = baseCurrency }
+    var homeCurrency: Currency {
+        didSet { userDefaultsManager.homeCurrency = homeCurrency }
     }
     
     var exchangeAdjustment: Double {
         didSet { userDefaultsManager.exchangeAdjustment = exchangeAdjustment }
     }
+
+    var cacheExchangeRates: Bool {
+        didSet { userDefaultsManager.cacheExchangeRates = cacheExchangeRates }
+    }
     
+    // MARK: - Автозагрузка/определение данных
+    
+    var fetchExpenseExchangeRateOnline: Bool {
+        didSet { userDefaultsManager.fetchExpenseExchangeRateOnline = fetchExpenseExchangeRateOnline }
+    }
+    
+    var detectPlaceOfExpense: Bool {
+        didSet { userDefaultsManager.detectPlaceOfExpense = detectPlaceOfExpense }
+    }
+    
+    // MARK: - Экран «Сегодня»
+
+    var showsLocationBudgetOnOverspend: Bool {
+        didSet { userDefaultsManager.showsLocationBudgetOnOverspend = showsLocationBudgetOnOverspend }
+    }
+
+    var todayBudgetOverspendThreshold: Double {
+        didSet { userDefaultsManager.todayBudgetOverspendThreshold = todayBudgetOverspendThreshold }
+    }
+
     // MARK: - Оформление
     
     var appAppearance: AppAppearance {
         didSet { userDefaultsManager.appAppearance = appAppearance }
     }
+
+    var isHapticFeedbackEnabled: Bool {
+        didSet { userDefaultsManager.isHapticFeedbackEnabled = isHapticFeedbackEnabled }
+    }
     
-    var isAddButtonOnLeft: Bool {
-        didSet { userDefaultsManager.isAddButtonOnLeft = isAddButtonOnLeft }
+    var isFloatingButtonOnLeft: Bool {
+        didSet { userDefaultsManager.isFloatingButtonOnLeft = isFloatingButtonOnLeft }
     }
     
     // MARK: - Сохраненный выбор
@@ -46,17 +74,38 @@ final class AppSettingsStore {
         didSet { userDefaultsManager.selectedPaymentMethod = selectedPaymentMethod }
     }
     
+    var converterBaseCurrency: Currency {
+        didSet { userDefaultsManager.converterBaseCurrency = converterBaseCurrency }
+    }
+
+    var converterQuoteCurrency: Currency {
+        didSet { userDefaultsManager.converterQuoteCurrency = converterQuoteCurrency }
+    }
+
+    var converterAmount: Double {
+        didSet { userDefaultsManager.converterAmount = converterAmount }
+    }
+    
     // MARK: - Инициализация
     
-    /// Создает хранилище настроек, загружая значения из UserDefaults.
-    init() {
-        self.userDefaultsManager = UserDefaultsSettingsManager()
-        
-        self.baseCurrency = userDefaultsManager.baseCurrency
+    /// Создает хранилище настроек, загружая значения из переданного UserDefaults.
+    /// - Parameter defaults: Хранилище настроек; для превью и проверок используется отдельный suite.
+    init(defaults: UserDefaults = .standard) {
+        self.userDefaultsManager = UserDefaultsSettingsManager(defaults: defaults)
+        self.homeCurrency = userDefaultsManager.homeCurrency
         self.exchangeAdjustment = userDefaultsManager.exchangeAdjustment
+        self.cacheExchangeRates = userDefaultsManager.cacheExchangeRates
+        self.fetchExpenseExchangeRateOnline = userDefaultsManager.fetchExpenseExchangeRateOnline
+        self.detectPlaceOfExpense = userDefaultsManager.detectPlaceOfExpense
+        self.showsLocationBudgetOnOverspend = userDefaultsManager.showsLocationBudgetOnOverspend
+        self.todayBudgetOverspendThreshold = userDefaultsManager.todayBudgetOverspendThreshold
         self.appAppearance = userDefaultsManager.appAppearance
-        self.isAddButtonOnLeft = userDefaultsManager.isAddButtonOnLeft
+        self.isHapticFeedbackEnabled = userDefaultsManager.isHapticFeedbackEnabled
+        self.isFloatingButtonOnLeft = userDefaultsManager.isFloatingButtonOnLeft
         self.selectedLocationID = userDefaultsManager.selectedLocationID
         self.selectedPaymentMethod = userDefaultsManager.selectedPaymentMethod
+        self.converterBaseCurrency = userDefaultsManager.converterBaseCurrency
+        self.converterQuoteCurrency = userDefaultsManager.converterQuoteCurrency
+        self.converterAmount = userDefaultsManager.converterAmount
     }
 }

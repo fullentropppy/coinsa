@@ -38,6 +38,9 @@ struct SettingsView: View {
                 .navigationTitle(.settingsNavigationTitle)
                 .navigationBarTitleDisplayMode(.large)
                 .scrollDismissesKeyboard(.interactively)
+                .keyboardInputBar(isPresented: focusedField == .exchangeAdjustment) {
+                    focusedField = nil
+                }
         }
     }
 
@@ -45,9 +48,13 @@ struct SettingsView: View {
 
     private var settingsForm: some View {
         Form {
-            baseCurrencySection
+            homeCurrencySection
             exchangeAdjustmentSection
+            exchangeRateCacheSection
+            dataLoadingSection
+            todayBudgetSection
             appearanceSection
+            dataTransferSection
             aboutSection
 #if DEBUG
             SettingsDebugSectionView(demoDataService: demoDataService)
@@ -57,17 +64,16 @@ struct SettingsView: View {
     
     // MARK: - Секции
     
-    private var baseCurrencySection: some View {
+    private var homeCurrencySection: some View {
         Section {
-            LabeledPicker(
-                title: .settingsBaseCurrency,
-                selection: baseCurrencyBinding,
-                options: Currency.allCasesSortedByName
+            CurrencyPicker(
+                title: .settingsHomeCurrency,
+                selection: homeCurrencyBinding
             ) { currency in
-                currency.makeLabel()
+                CurrencyCodeText.standard(currency)
             }
         } footer: {
-            Text(.settingsBaseCurrencyHint)
+            Text(.settingsHomeCurrencyHint)
         }
     }
 
@@ -85,21 +91,76 @@ struct SettingsView: View {
         }
     }
     
-    private var appearanceSection: some View {
+    private var exchangeRateCacheSection: some View {
         Section {
-            Picker(.settingsAppAppearance, selection: selectedAppAppearance) {
-                ForEach(AppAppearance.allCases) { theme in
-                    Text(theme.localizedResource)
-                        .tag(theme)
+            Toggle(.settingsCacheExchangeRates, isOn: cacheExchangeRatesBinding)
+                .tint(.accent)
+        } footer: {
+            Text(.settingsCacheExchangeRatesHint)
+        }
+    }
+
+    private var dataLoadingSection: some View {
+        Section {
+            Toggle(.settingsFetchExpenseExchangeRateOnline, isOn: fetchExpenseExchangeRateOnline)
+                .tint(.accent)
+            Toggle(.settingsDetectExpensePlace, isOn: detectPlaceOfExpense)
+                .tint(.accent)
+        } footer: {
+            Text(.settingsExpenseAutofillHint)
+        }
+    }
+    
+    private var todayBudgetSection: some View {
+        Section {
+            Toggle(.settingsTodayBudgetAutoSwitch, isOn: showsLocationBudgetOnOverspendBinding)
+                .tint(.accent)
+
+            if settingsStore.showsLocationBudgetOnOverspend {
+                VStack {
+                    LabeledContent(.settingsTodayBudgetOverspendThreshold) {
+                        HStack {
+                            Text((settingsStore.todayBudgetOverspendThreshold).numberFormat(fractionLength: 0))
+                                .foregroundStyle(.primary)
+                            AppIcon(AppSymbols.percent, style: .inputAccessory)
+                        }
+                    }
+                    Slider(value: todayBudgetOverspendThresholdBinding, in: 0...100, step: 5) {
+                        Text(.settingsTodayBudgetOverspendThreshold)
+                    }
                 }
             }
-            .pickerStyle(.navigationLink)
+        } footer: {
+            Text(.settingsTodayBudgetAutoSwitchHint)
+        }
+    }
+
+    private var appearanceSection: some View {
+        Section {
+            LabeledPicker(
+                title: .settingsAppAppearance,
+                selection: selectedAppAppearance,
+                options: AppAppearance.allCases
+            ) { appAppearance in
+                Text(appAppearance.localizedResource)
+            }
             
-            Toggle(.settingsIsAddButtonOnLeft, isOn: isAddButtonOnLeftBinding)
+            Toggle(.settingsHapticFeedback, isOn: isHapticFeedbackEnabledBinding)
+                .tint(.accent)
+
+            Toggle(.settingsFloatingButtonsOnLeft, isOn: isFloatingButtonOnLeftBinding)
                 .tint(.accent)
         }
     }
     
+    private var dataTransferSection: some View {
+        Section {
+            NavigationLink(.dataTransferNavigationTitle) {
+                DataTransferView()
+            }
+        }
+    }
+
     private var aboutSection: some View {
         Section {
             NavigationLink(.settingsAbout) {
@@ -110,10 +171,10 @@ struct SettingsView: View {
     
     // MARK: - Биндинги
 
-    private var baseCurrencyBinding: Binding<Currency> {
+    private var homeCurrencyBinding: Binding<Currency> {
         Binding(
-            get: { settingsStore.baseCurrency },
-            set: { settingsStore.baseCurrency = $0 }
+            get: { settingsStore.homeCurrency },
+            set: { settingsStore.homeCurrency = $0 }
         )
     }
     
@@ -124,6 +185,41 @@ struct SettingsView: View {
         )
     }
     
+    private var cacheExchangeRatesBinding: Binding<Bool> {
+        Binding(
+            get: { settingsStore.cacheExchangeRates },
+            set: { settingsStore.cacheExchangeRates = $0 }
+        )
+    }
+
+    private var fetchExpenseExchangeRateOnline: Binding<Bool> {
+        Binding(
+            get: { settingsStore.fetchExpenseExchangeRateOnline },
+            set: { settingsStore.fetchExpenseExchangeRateOnline = $0 }
+        )
+    }
+    
+    private var detectPlaceOfExpense: Binding<Bool> {
+        Binding(
+            get: { settingsStore.detectPlaceOfExpense },
+            set: { settingsStore.detectPlaceOfExpense = $0 }
+        )
+    }
+    
+    private var showsLocationBudgetOnOverspendBinding: Binding<Bool> {
+        Binding(
+            get: { settingsStore.showsLocationBudgetOnOverspend },
+            set: { settingsStore.showsLocationBudgetOnOverspend = $0 }
+        )
+    }
+
+    private var todayBudgetOverspendThresholdBinding: Binding<Double> {
+        Binding(
+            get: { settingsStore.todayBudgetOverspendThreshold },
+            set: { settingsStore.todayBudgetOverspendThreshold = $0 }
+        )
+    }
+
     private var selectedAppAppearance: Binding<AppAppearance> {
         Binding(
             get: { settingsStore.appAppearance },
@@ -131,10 +227,17 @@ struct SettingsView: View {
         )
     }
     
-    private var isAddButtonOnLeftBinding: Binding<Bool> {
+    private var isHapticFeedbackEnabledBinding: Binding<Bool> {
         Binding(
-            get: { settingsStore.isAddButtonOnLeft },
-            set: { settingsStore.isAddButtonOnLeft = $0 }
+            get: { settingsStore.isHapticFeedbackEnabled },
+            set: { settingsStore.isHapticFeedbackEnabled = $0 }
+        )
+    }
+
+    private var isFloatingButtonOnLeftBinding: Binding<Bool> {
+        Binding(
+            get: { settingsStore.isFloatingButtonOnLeft },
+            set: { settingsStore.isFloatingButtonOnLeft = $0 }
         )
     }
 }
@@ -142,10 +245,9 @@ struct SettingsView: View {
 // MARK: - Превью
 
 #Preview {
-    let container = PreviewBuilder.builder().withTrips(false).buildContainer()
-    let store = AppSettingsStore()
+    @Previewable @State var preview = PreviewEnvironment()
     
     SettingsView()
-        .modelContainer(container)
-        .environment(store)
+        .modelContainer(preview.container)
+        .environment(preview.settingsStore)
 }

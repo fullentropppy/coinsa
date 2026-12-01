@@ -23,9 +23,13 @@ struct RootTabView: View {
             Tab(RootTab.trips.title, systemImage: RootTab.trips.icon, value: .trips) {
                 TripListView()
             }
+            Tab(RootTab.converter.title, systemImage: RootTab.converter.icon, value: .converter) {
+                CurrencyConverterView()
+            }
             Tab(RootTab.settings.title, systemImage: RootTab.settings.icon, value: .settings) {
                 SettingsView()
             }
         }
+        .blockingOverlayHost()
     }
 }

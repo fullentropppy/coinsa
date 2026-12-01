@@ -6,8 +6,10 @@
 //
 
 extension ExpenseCategory {
+    // MARK: - Свойства
+
     /// Дочерние подкатегории для категории.
-    var subcategories: [ExpenseSubcategory] {
+    nonisolated var subcategories: [ExpenseSubcategory] {
         switch self {
         case .food:
             [
@@ -15,6 +17,7 @@ extension ExpenseCategory {
                 .lunch,
                 .dinner,
                 .snack,
+                .drinks,
                 .groceries,
                 .otherFood
             ]
@@ -23,19 +26,26 @@ extension ExpenseCategory {
                 .plane,
                 .ferry,
                 .train,
+                .intercityBus,
                 .publicTransport,
                 .taxi,
                 .transfer,
                 .travelPass,
                 .vehicleRental,
                 .fuel,
+                .vehicleMaintenance,
+                .parking,
+                .tolls,
+                .baggage,
                 .otherTransport
             ]
         case .accommodation:
             [
                 .hotel,
                 .accommodationRental,
+                .camping,
                 .touristTax,
+                .accommodationServices,
                 .otherAccommodation
             ]
         case .leisure:
@@ -45,6 +55,7 @@ extension ExpenseCategory {
                 .park,
                 .beach,
                 .activity,
+                .equipmentRental,
                 .entertainment,
                 .relaxation,
                 .otherLeisure
@@ -53,6 +64,7 @@ extension ExpenseCategory {
             [
                 .clothing,
                 .cosmetics,
+                .hygiene,
                 .souvenirs,
                 .jewelry,
                 .homeGoods,
@@ -72,7 +84,9 @@ extension ExpenseCategory {
                 .bankFees,
                 .documents,
                 .laundry,
+                .personalCare,
                 .donation,
+                .tips,
                 .luggageStorage,
                 .postalService,
                 .digitalService,

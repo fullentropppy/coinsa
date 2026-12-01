@@ -42,6 +42,8 @@ struct NotificationAlertModifier: ViewModifier {
     
     // MARK: - Тело View
     
+    /// Подключает информационное сообщение с кнопкой закрытия и необязательным откликом при появлении.
+    /// - Parameter content: Исходное представление, на котором показывается сообщение.
     func body(content: Content) -> some View {
         content
             .alert(title, isPresented: isPresented) {
