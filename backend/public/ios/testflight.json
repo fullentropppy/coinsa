@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "channel": "testflight",
-  "notificationEnabled": true,
+  "notificationEnabled": false,
   "latestVersion": "2.0",
   "latestBuild": "12",
   "releaseNotes": {
