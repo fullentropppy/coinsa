@@ -189,6 +189,7 @@ private struct TodayContentView: View {
         let summary = TodaySummaryCalculator.calculate(
             for: location,
             on: day,
+            usesAdaptiveBudget: settingsStore.usesAdaptiveTodayBudget,
             showsLocationBudgetOnOverspend: settingsStore.showsLocationBudgetOnOverspend,
             overspendThreshold: settingsStore.todayBudgetOverspendThreshold
         )

@@ -6477,6 +6477,40 @@
         }
       }
     },
+    "settings.todayBudget.adaptive" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adaptive budget for overlaps"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Адапт. бюджет при пересечен."
+          }
+        }
+      }
+    },
+    "settings.todayBudget.adaptive.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distribute the recommended budget on the “Today” screen based on overlapping locations within the same trip. Days with multiple locations receive a smaller share of the budget than days with one location. The entire available amount is distributed across the remaining days."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Распределять рекомендованный бюджет на экране «Сегодня» с учётом пересечений локаций одной поездки. Дни с несколькими локациями получают меньшую долю бюджета, чем дни с одной локацией. Вся доступная сумма распределяется между оставшимися днями."
+          }
+        }
+      }
+    },
     "settings.todayBudget.autoSwitch" : {
       "extractionState" : "manual",
       "localizations" : {

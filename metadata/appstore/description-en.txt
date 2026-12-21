@@ -22,7 +22,9 @@ Exclude a prepaid or large location expense from daily spending: it reduces the 
 
 Follow your recommended budget, spending, and balance for today. The daily budget accounts for prepayments, other-day expenses, and amounts excluded from daily spending.
 
-- Configure the summary budget and balance to switch to the whole location when you overspend.
+The adaptive budget distributes the available amount across the remaining days: days with multiple locations within the same trip receive a smaller share than days with one location. It is enabled by default and can be turned off in settings.
+
+- Configure the summary budget and balance to switch to the whole location when spending exceeds the calculated daily limit by the selected percentage.
 - Add expenses through subcategory shortcuts based on the selected location's history.
 
 The daily list also shows general expenses for the selected location's trip; these do not affect the location's daily budget.

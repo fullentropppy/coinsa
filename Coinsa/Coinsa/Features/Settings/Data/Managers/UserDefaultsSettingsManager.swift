@@ -62,6 +62,11 @@ final class UserDefaultsSettingsManager {
         set { defaults.set(newValue, forKey: UserDefaultsKey.todayBudgetOverspendThreshold) }
     }
 
+    var usesAdaptiveTodayBudget: Bool {
+        get { defaults.bool(forKey: UserDefaultsKey.usesAdaptiveTodayBudget) }
+        set { defaults.set(newValue, forKey: UserDefaultsKey.usesAdaptiveTodayBudget) }
+    }
+
     // MARK: - Оформление
     
     var appAppearance: AppAppearance {
@@ -135,7 +140,8 @@ final class UserDefaultsSettingsManager {
             UserDefaultsKey.detectPlaceOfExpense: true,
             UserDefaultsKey.hapticFeedbackEnabled: true,
             UserDefaultsKey.showsLocationBudgetOnOverspend: true,
-            UserDefaultsKey.todayBudgetOverspendThreshold: 20.0
+            UserDefaultsKey.todayBudgetOverspendThreshold: 20.0,
+            UserDefaultsKey.usesAdaptiveTodayBudget: true
         ])
     }
 }
@@ -151,6 +157,7 @@ private enum UserDefaultsKey {
     static let detectPlaceOfExpense = "detectPlaceOfExpense"
     static let showsLocationBudgetOnOverspend = "showsLocationBudgetOnOverspend"
     static let todayBudgetOverspendThreshold = "todayBudgetOverspendThreshold"
+    static let usesAdaptiveTodayBudget = "usesAdaptiveTodayBudget"
     static let appAppearance = "appAppearance"
     static let hapticFeedbackEnabled = "hapticFeedbackEnabled"
     static let isFloatingButtonOnLeft = "isFloatingButtonOnLeft"

@@ -46,7 +46,8 @@
   - Remaining recommended budget
   - Current exchange rate for the location's currency
 - Daily budget that accounts for prepayments, other-day expenses, and expenses excluded from daily spending
-- Configurable switching of the summary budget and balance to the whole location when the daily limit is exceeded; the spending card still shows daily spending
+- Adaptive distribution of the recommended budget based on overlapping locations within the same trip: days with multiple locations receive a smaller share than days with one location; enabled by default and can be turned off in settings
+- Configurable switching of the summary budget and balance to the whole location when spending exceeds the calculated daily limit by the selected percentage; the spending card still shows daily spending
 - Quick expense creation and three subcategory shortcuts based on the selected location's history
 - Today's expenses for the selected location and general expenses for its trip; general expenses do not affect the location's daily budget
 
