@@ -50,6 +50,10 @@ final class AppSettingsStore {
         didSet { userDefaultsManager.todayBudgetOverspendThreshold = todayBudgetOverspendThreshold }
     }
 
+    var usesAdaptiveTodayBudget: Bool {
+        didSet { userDefaultsManager.usesAdaptiveTodayBudget = usesAdaptiveTodayBudget }
+    }
+
     // MARK: - Оформление
     
     var appAppearance: AppAppearance {
@@ -99,6 +103,7 @@ final class AppSettingsStore {
         self.detectPlaceOfExpense = userDefaultsManager.detectPlaceOfExpense
         self.showsLocationBudgetOnOverspend = userDefaultsManager.showsLocationBudgetOnOverspend
         self.todayBudgetOverspendThreshold = userDefaultsManager.todayBudgetOverspendThreshold
+        self.usesAdaptiveTodayBudget = userDefaultsManager.usesAdaptiveTodayBudget
         self.appAppearance = userDefaultsManager.appAppearance
         self.isHapticFeedbackEnabled = userDefaultsManager.isHapticFeedbackEnabled
         self.isFloatingButtonOnLeft = userDefaultsManager.isFloatingButtonOnLeft

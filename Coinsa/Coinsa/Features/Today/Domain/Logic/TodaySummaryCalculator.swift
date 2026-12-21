@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import SwiftData
 
 /// Подготавливает сводку локации и список дня с общими тратами ее поездки.
 enum TodaySummaryCalculator {
@@ -15,12 +16,14 @@ enum TodaySummaryCalculator {
     /// - Parameters:
     ///   - location: Локация с бюджетом, валютами и историей трат; сохраненные значения не изменяются.
     ///   - day: Календарный день для фильтрации гражданских дат трат и расчета оставшихся дней.
+    ///   - usesAdaptiveBudget: Распределять доступный бюджет по весам оставшихся дней с учетом пересечений локаций одной поездки.
     ///   - showsLocationBudgetOnOverspend: Разрешает переключение бюджета и остатка на всю локацию при перерасходе дневных трат без признака исключения.
     ///   - overspendThreshold: Допустимое превышение дневного бюджета в процентах от 0 до 100; переключение требует строгого превышения порога.
     /// - Returns: Сводка дневных трат локации без исключенных сумм, список с общими тратами ее поездки и быстрые подкатегории по истории локации.
     static func calculate(
         for location: Location,
         on day: PlainDate,
+        usesAdaptiveBudget: Bool,
         showsLocationBudgetOnOverspend: Bool,
         overspendThreshold: Double
     ) -> TodaySummary {
@@ -61,6 +64,9 @@ enum TodaySummaryCalculator {
         }
 
         var budgetHomeAmount = location.calculateDailyBudgetAmount(on: day, reservedHomeExpensesAmount: reservedHomeAmount)
+        if usesAdaptiveBudget {
+            budgetHomeAmount *= dailyBudgetMultiplier(for: location, on: day)
+        }
         let switchLimit = max(0, budgetHomeAmount) * (1 + overspendThreshold / 100)
         let comparisonTolerance = max(todayHomeAmount.ulp, switchLimit.ulp) * 8
         let showsLocationBudget = showsLocationBudgetOnOverspend
@@ -98,6 +104,45 @@ enum TodaySummaryCalculator {
             expenses: todayExpenses,
             quickExpenseSubcategories: QuickExpenseSubcategories.select(from: subcategoryCounts)
         )
+    }
+
+    // MARK: - Приватные методы
+
+    /// Нормализует вес выбранного дня относительно всех оставшихся дней локации.
+    /// - Parameters:
+    ///   - location: Локация, бюджет которой распределяется независимо от бюджетов соседних локаций.
+    ///   - day: Текущий день внутри периода локации; последний день сохраняет весь доступный бюджет.
+    /// - Returns: Множитель равномерного дневного лимита; вес каждой даты обратно пропорционален числу локаций поездки в этот день.
+    private static func dailyBudgetMultiplier(for location: Location, on day: PlainDate) -> Double {
+        guard day >= location.startPlainDate, day < location.endPlainDate,
+              let trip = location.trip, !trip.isDeleted else { return 1 }
+
+        let endDay = location.endPlainDate
+        let overlappingRanges = (trip.locations ?? []).compactMap { other -> ClosedRange<PlainDate>? in
+            guard other !== location, !other.isDeleted, other.trip === trip else { return nil }
+            let start = max(day, other.startPlainDate)
+            let end = min(endDay, other.endPlainDate)
+            return start <= end ? start...end : nil
+        }
+        guard !overlappingRanges.isEmpty else { return 1 }
+
+        let remainingDays = endDay.days(from: day) + 1
+        var todayWeight = 1.0
+        var totalWeight = 0.0
+
+        for offset in 0..<remainingDays {
+            let date = day.adding(days: offset)
+            let locationsCount = overlappingRanges.reduce(1) { count, range in
+                count + (range.contains(date) ? 1 : 0)
+            }
+            let weight = 1 / Double(locationsCount)
+            totalWeight += weight
+            if offset == 0 {
+                todayWeight = weight
+            }
+        }
+
+        return todayWeight * Double(remainingDays) / totalWeight
     }
 }
 

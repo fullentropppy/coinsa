@@ -53,6 +53,7 @@ struct SettingsView: View {
             exchangeRateCacheSection
             dataLoadingSection
             todayBudgetSection
+            adaptiveTodayBudgetSection
             appearanceSection
             dataTransferSection
             aboutSection
@@ -132,6 +133,15 @@ struct SettingsView: View {
             }
         } footer: {
             Text(.settingsTodayBudgetAutoSwitchHint)
+        }
+    }
+
+    private var adaptiveTodayBudgetSection: some View {
+        Section {
+            Toggle(.settingsTodayBudgetAdaptive, isOn: usesAdaptiveTodayBudgetBinding)
+                .tint(.accent)
+        } footer: {
+            Text(.settingsTodayBudgetAdaptiveHint)
         }
     }
 
@@ -217,6 +227,13 @@ struct SettingsView: View {
         Binding(
             get: { settingsStore.todayBudgetOverspendThreshold },
             set: { settingsStore.todayBudgetOverspendThreshold = $0 }
+        )
+    }
+
+    private var usesAdaptiveTodayBudgetBinding: Binding<Bool> {
+        Binding(
+            get: { settingsStore.usesAdaptiveTodayBudget },
+            set: { settingsStore.usesAdaptiveTodayBudget = $0 }
         )
     }
 
