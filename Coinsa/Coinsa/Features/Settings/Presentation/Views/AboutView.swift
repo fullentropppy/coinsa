@@ -23,7 +23,7 @@ struct AboutView: View {
     private var privacyPolicyURL: URL {
         let languageCode = Locale.current.language.languageCode?.identifier
         let slug = languageCode == "ru" ? "privacy-ru" : "privacy-en"
-        return URL(string: "https://fullentropppy.github.io/coinsa/\(slug).html")!
+        return AppInfo.websiteURL.appendingPathComponent("\(slug).html")
     }
     
     // MARK: - Тело View

@@ -4,10 +4,14 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "deploy:api:production": "wrangler deploy --config wrangler.jsonc --env production",
+    "deploy:api:dev": "wrangler deploy --config wrangler.jsonc --env dev",
+    "deploy:site:production": "wrangler deploy --config wrangler.site.jsonc --env production",
+    "deploy:site:dev": "wrangler deploy --config wrangler.site.jsonc --env dev",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
-  "author": "",
+  "author": "Daniil Gritsenko",
   "license": "UNLICENSED",
   "type": "commonjs",
   "devDependencies": {

@@ -11,8 +11,14 @@ import Foundation
 enum AppUpdateConfig {
     // MARK: - Константы
 
-    /// Публичный JSON канала TestFlight без ссылки-приглашения.
-    static let endpoint = URL(string: "https://coinsa-api.coinsa.workers.dev/ios/testflight.json")!
+    /// Публичный JSON общего канала production и TestFlight в окружении текущей сборки.
+    static let endpoint: URL = {
+#if DEBUG
+        URL(string: "https://api.dev.coinsa.fpppy.com/ios/testflight.json")!
+#else
+        URL(string: "https://api.coinsa.fpppy.com/ios/testflight.json")!
+#endif
+    }()
     /// Минимальный интервал между проверками в секундах.
     static let checkInterval: TimeInterval = 6 * 60 * 60
     /// Максимальное время ожидания ответа API в секундах.

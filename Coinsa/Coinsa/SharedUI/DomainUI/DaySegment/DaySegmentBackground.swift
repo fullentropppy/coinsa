@@ -2,7 +2,7 @@
 //  DaySegmentBackground.swift
 //  Coinsa
 //
-//  Created by Gritsenko Daniil on 12.11.2026.
+//  Created by Daniil Gritsenko on 12.11.2026.
 //
 
 import SwiftUI

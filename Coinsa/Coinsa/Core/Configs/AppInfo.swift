@@ -15,14 +15,14 @@ struct AppInfo {
     private static var firstSupportedYear: Int = 2026
     
     /// Последний год, поддерживаемый приложением (окончание копирайта).
-    private static var lastSupportedYear: Int = 2026
+    private static var lastSupportedYear: Int = 2027
     
     /// Строка с копирайтом в формате "© Год" или "© Год-Год".
     static var copyrightYears: String {
         if firstSupportedYear == lastSupportedYear {
             "© \(lastSupportedYear)"
         } else {
-            "© \(firstSupportedYear)–\(lastSupportedYear)"
+            "© \(firstSupportedYear)-\(lastSupportedYear)"
         }
     }
     
@@ -44,6 +44,15 @@ struct AppInfo {
     }
     
     // MARK: - Параметры сборки
+
+    /// Адрес сайта и политик конфиденциальности в окружении текущей сборки.
+    static var websiteURL: URL {
+#if DEBUG
+        URL(string: "https://dev.coinsa.fpppy.com")!
+#else
+        URL(string: "https://coinsa.fpppy.com")!
+#endif
+    }
     
     /// Идентификатор iCloud контейнера для текущей схемы сборки.
     static var iCloudContainerIdentifier: String {
