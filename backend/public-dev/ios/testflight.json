@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "channel": "testflight",
+  "notificationEnabled": false,
+  "latestVersion": "2.0.2",
+  "latestBuild": "14",
+  "releaseNotes": {
+    "ru": "",
+    "en": ""
+  }
+}

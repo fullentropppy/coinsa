@@ -1,12 +1,12 @@
 # Coinsa Personal Non-Commercial License
 
-Copyright © 2026 Gritsenko Daniil. All rights reserved.
+Copyright © 2026-2027 Daniil Gritsenko. All rights reserved.
 
 ## 1. Copyright
 
-The source code, source files, and other materials of the Coinsa project created by Gritsenko Daniil are protected by applicable copyright laws.
+The source code, source files, and other materials of the Coinsa project created by Daniil Gritsenko are protected by applicable copyright laws.
 
-Where a specific component of the project is accompanied by a separate license, the terms of that license apply to that component. This license applies only to materials for which Gritsenko Daniil holds the relevant rights.
+Where a specific component of the project is accompanied by a separate license, the terms of that license apply to that component. This license applies only to materials for which Daniil Gritsenko holds the relevant rights.
 
 ## 2. Permitted Use
 
@@ -40,7 +40,7 @@ No rights to perform any of the above activities are granted by this license.
 
 Any permitted use of the source code, including local modifications, must retain the following copyright notice:
 
-Copyright © 2026 Gritsenko Daniil
+Copyright © 2026-2027 Daniil Gritsenko
 
 Attribution does not grant permission to distribute the project or use it commercially.
 
@@ -78,5 +78,6 @@ The copyright holder may release future versions of the project under different 
 
 ## 10. Copyright Holder
 
-Gritsenko Daniil  
-Copyright © 2026 Gritsenko Daniil. All rights reserved.
+Daniil Gritsenko
+
+Copyright © 2026-2027 Daniil Gritsenko. All rights reserved.

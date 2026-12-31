@@ -1,0 +1,38 @@
+//
+//  wrangler.site.jsonc
+//  Coinsa
+//
+//  Created by Daniil Gritsenko on 31.12.2026.
+//
+
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "coinsa-site",
+  "compatibility_date": "2026-11-21",
+  "workers_dev": false,
+  "preview_urls": false,
+  "env": {
+    "production": {
+      "name": "coinsa-site",
+      "routes": [
+        { "pattern": "coinsa.fpppy.com", "custom_domain": true }
+      ],
+      "assets": {
+        "directory": "../docs",
+        "html_handling": "auto-trailing-slash",
+        "not_found_handling": "none"
+      }
+    },
+    "dev": {
+      "name": "coinsa-site-dev",
+      "routes": [
+        { "pattern": "dev.coinsa.fpppy.com", "custom_domain": true }
+      ],
+      "assets": {
+        "directory": "./site-dev",
+        "html_handling": "auto-trailing-slash",
+        "not_found_handling": "none"
+      }
+    }
+  }
+}

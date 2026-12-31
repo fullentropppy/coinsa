@@ -98,13 +98,15 @@
 
 Requires **iOS 26** or later.
 
+Deployment of the API and privacy policies for production and dev is described in [backend/README.md](backend/README.md).
+
 ## Privacy
 
 Coinsa stores data on the device and syncs it through the user's private iCloud storage. The app requires no registration and does not use advertising or tracking technologies.
 
 Exchange rates come from Hexarate, maps use Apple services, and new versions are checked through an API on Cloudflare. Exported JSON contains trip data, including comments and saved coordinates, and is not encrypted by the app. The user chooses where to save the file.
 
-More details: [Privacy Policy](https://fullentropppy.github.io/coinsa/privacy-en.html)
+More details: [Privacy Policy](https://coinsa.fpppy.com/privacy-en.html)
 
 ## License
 
@@ -118,4 +120,4 @@ The name **Coinsa** may not be used in derivative projects without written permi
 
 Full terms: [Licence](LICENSE.en.md)
 
-Copyright © 2026 Gritsenko Daniil. All rights reserved.
+Copyright © 2026-2027 Daniil Gritsenko. All rights reserved.
